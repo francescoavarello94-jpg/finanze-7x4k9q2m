@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanze" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>Finanze Personali</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111a2e;
+      --card: #152038;
+      --card-hover: #1a2744;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --series-netto: #10b981;
+      --series-enpam: #6366f1;
+      --series-irpef: #f59e0b;
+      --series-galeno: #38bdf8;
+      --series-fimmg: #a855f7;
+      --series-partner: #f472b6;
+      --shadow: 0 10px 28px rgba(2, 6, 23, 0.35);
+      --sticky-bg: #152038;
+      --row-alt: rgba(148, 163, 184, 0.04);
+      --nav-bg: rgba(17, 26, 46, 0.94);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f1f5f9; --bg-elev: #e2e8f0; --card: #ffffff; --card-hover: #f8fafc;
+        --border: rgba(15, 23, 42, 0.10); --text: #0f172a; --muted: #475569;
+        --accent: #0284c7; --accent-soft: rgba(2, 132, 199, 0.10);
+        --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
+        --warning: #d97706; --warning-soft: rgba(217, 119, 6, 0.12);
+        --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.10);
+        --violet: #7c3aed; --violet-soft: rgba(124, 58, 237, 0.10);
+        --series-partner: #db2777;
+        --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+        --sticky-bg: #ffffff; --row-alt: rgba(15, 23, 42, 0.025);
+        --nav-bg: rgba(255, 255, 255, 0.95);
+      }
+    }
+
+    html.light, html[data-theme="light"] {
+      --bg: #f1f5f9; --bg-elev: #e2e8f0; --card: #ffffff; --card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.10); --text: #0f172a; --muted: #475569;
+      --accent: #0284c7; --accent-soft: rgba(2, 132, 199, 0.10);
+      --success: #059669; --success-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706; --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.10);
+      --violet: #7c3aed; --violet-soft: rgba(124, 58, 237, 0.10);
+      --series-partner: #db2777;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --sticky-bg: #ffffff; --row-alt: rgba(15, 23, 42, 0.025);
+      --nav-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120; --bg-elev: #111a2e; --card: #152038; --card-hover: #1a2744;
+      --border: rgba(148, 163, 184, 0.16); --text: #f1f5f9; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #34d399; --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24; --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171; --danger-soft: rgba(248, 113, 113, 0.14);
+      --violet: #a78bfa; --violet-soft: rgba(167, 139, 250, 0.14);
+      --series-partner: #f472b6;
+      --shadow: 0 10px 28px rgba(2, 6, 23, 0.35);
+      --sticky-bg: #152038; --row-alt: rgba(148, 163, 184, 0.04);
+      --nav-bg: rgba(17, 26, 46, 0.94);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px calc(86px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      .container { padding: 24px 24px 48px; }
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 768px) {
+      .topbar { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .brand h1 { margin: 0; font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 3px 0 0; font-size: 0.81rem; color: var(--muted); }
+
+    .badge-ok, .badge-warn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-weight: 600; font-size: 0.74rem; padding: 3px 9px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-group {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto;
+    }
+    .pill-btn, .icon-btn, .year-select {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 0.76rem; font-weight: 600; padding: 6px 11px;
+      border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .pill-btn.active { background: var(--accent); color: #ffffff; }
+    .icon-btn, .year-select {
+      background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 7px 12px;
+    }
+    .icon-btn:hover, .year-select:hover { background: var(--card-hover); }
+
+    /* Tabs — desktop top bar, mobile fixed bottom bar */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn .tab-ico { font-size: 1.08rem; line-height: 1; }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    @media (min-width: 640px) {
+      .tab-bar {
+        position: static;
+        display: inline-flex;
+        width: auto;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px;
+        margin-bottom: 18px;
+        gap: 4px;
+        backdrop-filter: none;
+      }
+      .tab-btn {
+        flex-direction: row;
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        gap: 7px;
+      }
+      .tab-btn .tab-ico { font-size: 0.95rem; }
+      .tab-btn.active { background: var(--accent); color: #ffffff; }
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* KPI Grids */
+    .kpi-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px;
+    }
+    @media (min-width: 500px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .kpi-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .kpi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 680px) {
+      .kpi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow);
+      min-width: 0; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-card.hero {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), var(--card) 60%);
+    }
+    .kpi-card.accent {
+      border-color: rgba(56, 189, 248, 0.38);
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.12), var(--card) 60%);
+    }
+    .kpi-card.violet {
+      border-color: rgba(167, 139, 250, 0.38);
+      background: linear-gradient(155deg, rgba(167, 139, 250, 0.12), var(--card) 60%);
+    }
+    .kpi-card.danger {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: linear-gradient(155deg, rgba(248, 113, 113, 0.10), var(--card) 60%);
+    }
+    .kpi-label {
+      font-size: 0.73rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px;
+    }
+    .kpi-value { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    @media (min-width: 1024px) { .kpi-value.sm-lg { font-size: 1.24rem; } }
+    .kpi-sub { margin-top: 7px; font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+    .c-pos { color: var(--success); }
+    .c-neg { color: var(--danger); }
+    .c-acc { color: var(--accent); }
+    .c-vio { color: var(--violet); }
+    .c-prt { color: var(--series-partner); }
+
+    /* Panels & Charts */
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (min-width: 900px) {
+      .charts-grid.split-2 { grid-template-columns: 1.1fr 1fr; }
+      .span-full { grid-column: 1 / -1; }
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+      min-width: 0; margin-bottom: 14px;
+    }
+    .charts-grid .panel { margin-bottom: 0; }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 6px 10px; margin-bottom: 12px;
+    }
+    .panel-title { margin: 0; font-size: 0.96rem; font-weight: 700; }
+    .panel-sub { font-size: 0.75rem; color: var(--muted); }
+    .chart-wrap { position: relative; width: 100%; height: 290px; }
+    .chart-wrap.tall { height: 320px; }
+    .chart-wrap.cats { height: 380px; }
+    @media (max-width: 480px) {
+      .chart-wrap { height: 250px; }
+      .chart-wrap.tall { height: 265px; }
+      .chart-wrap.cats { height: 360px; }
+    }
+
+    .legend-row {
+      display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px;
+      font-size: 0.76rem; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .donut-layout { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    @media (min-width: 560px) {
+      .donut-layout { flex-direction: row; align-items: center; }
+      .donut-canvas-box { width: 50%; }
+      .donut-list { width: 50%; }
+    }
+    .donut-canvas-box { width: 100%; position: relative; height: 225px; }
+    .donut-list { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+    .donut-stat {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.79rem; padding: 6px 8px; border-radius: 8px; background: var(--row-alt);
+    }
+    .donut-stat-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .donut-stat-right { text-align: right; white-space: nowrap; font-weight: 600; }
+    .donut-pct { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-left: 4px; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; min-width: 680px; }
+    table.compact { min-width: 460px; }
+    thead th {
+      text-align: right; padding: 10px 10px; font-size: 0.71rem;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+      background: var(--row-alt); border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    thead th:first-child, tbody td:first-child, tfoot td:first-child {
+      text-align: left; position: sticky; left: 0; background: var(--sticky-bg);
+      z-index: 2; border-right: 1px solid var(--border);
+    }
+    thead th.center, tbody td.center, tfoot td.center { text-align: center; }
+    tbody td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody tr:nth-child(even) td { background: var(--row-alt); }
+    tbody tr:nth-child(even) td:first-child { background: var(--sticky-bg); }
+    tbody tr:hover td { background: var(--card-hover); }
+    tbody tr.row-extra td:first-child { font-style: italic; color: var(--muted); }
+    tfoot td {
+      text-align: right; padding: 11px 10px; font-weight: 800;
+      background: var(--accent-soft); border-top: 2px solid var(--border); white-space: nowrap;
+    }
+    tfoot td:first-child { background: var(--sticky-bg); }
+
+    /* Fiscal collapsible */
+    details.fiscal-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    details.fiscal-box summary {
+      cursor: pointer; font-weight: 700; font-size: 0.92rem; list-style: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    details.fiscal-box summary::-webkit-details-marker { display: none; }
+    .fiscal-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+    @media (min-width: 720px) { .fiscal-grid { grid-template-columns: 1fr 1fr; } }
+    .f-card { background: var(--row-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .f-card h3 { margin: 0 0 8px; font-size: 0.87rem; color: var(--accent); }
+    .f-row { display: flex; justify-content: space-between; gap: 10px; font-size: 0.79rem; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+    .f-row:last-child { border-bottom: none; }
+    .f-row.strong { font-weight: 700; padding-top: 7px; font-size: 0.83rem; }
+    .fiscal-note { margin: 12px 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+    .empty-state {
+      background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 28px 18px; text-align: center; color: var(--muted);
+    }
+
+    #native-tooltip {
+      position: fixed; pointer-events: none; background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px;
+      padding: 8px 11px; font-size: 12px; line-height: 1.4;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); z-index: 999; display: none; max-width: 270px;
+    }
+
+    footer {
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 0.74rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px;
+    }
+    footer code {
+      background: var(--card); border: 1px solid var(--border); padding: 1px 6px;
+      border-radius: 5px; font-size: 0.72rem; color: var(--text);
+    }
+    /* PIN Lock Screen (mobile-first banking style) */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 95%, rgba(56, 189, 248, 0.10), transparent 42%),
+        var(--bg);
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .lock-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #162544, #0b1120);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.42);
+    }
+    .lock-logo svg { width: 38px; height: 38px; }
+    .lock-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .lock-sub {
+      margin: -6px 0 2px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .pin-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 24px;
+      margin: 6px 0 2px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.16);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+    .pin-dot.ok {
+      background: var(--success);
+      border-color: var(--success);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+    }
+    .pin-dot.error {
+      background: var(--danger);
+      border-color: var(--danger);
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.45);
+    }
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-9px); }
+      36% { transform: translateX(8px); }
+      54% { transform: translateX(-6px); }
+      72% { transform: translateX(5px); }
+      90% { transform: translateX(-2px); }
+    }
+    .pin-dots.shake { animation: lockShake 0.42s ease; }
+    .pin-status {
+      min-height: 20px;
+      font-size: 0.80rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pin-status.error { color: var(--danger); }
+    .pin-status.ok { color: var(--success); }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 12px 22px;
+      margin-top: 6px;
+      justify-content: center;
+    }
+    .pin-key {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.45rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.18);
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pin-key:hover:not(:disabled) { background: var(--card-hover); border-color: rgba(56, 189, 248, 0.35); }
+    .pin-key:active:not(:disabled) { transform: scale(0.92); background: var(--accent-soft); border-color: var(--accent); }
+    .pin-key:disabled { opacity: 0.42; cursor: not-allowed; }
+    .pin-key.fn {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+    .pin-key.fn:hover:not(:disabled) { background: var(--row-alt); color: var(--text); }
+    .pin-text-form {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .pin-text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+    .pin-text-submit {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-install-btn {
+      display: none;
+      margin-top: 4px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-foot {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+    @media (max-height: 620px), (max-width: 360px) {
+      .lock-card { gap: 8px; }
+      .lock-logo { width: 52px; height: 52px; border-radius: 16px; }
+      .lock-logo svg { width: 32px; height: 32px; }
+      .pin-keypad { grid-template-columns: repeat(3, 56px); gap: 10px 18px; }
+      .pin-key { width: 56px; height: 56px; font-size: 1.30rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lock-screen" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="lock-heading">
+    <div class="lock-card">
+      <div class="lock-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="26" width="7" height="14" rx="2.5" fill="#6366f1"/>
+          <rect x="20.5" y="19" width="7" height="21" rx="2.5" fill="#38bdf8"/>
+          <rect x="33" y="11" width="7" height="29" rx="2.5" fill="#10b981"/>
+          <path d="M9 21L21 13L29 17L39 7" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M33 7H39V13" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 id="lock-heading" class="lock-title">Finanze Personali</h1>
+      <p class="lock-sub">Inserisci il PIN per accedere</p>
+      <div id="pin-dots" class="pin-dots" aria-hidden="true"></div>
+      <div id="pin-status" class="pin-status" aria-live="polite"></div>
+      <div id="pin-keypad" class="pin-keypad" role="group" aria-label="Tastierino PIN">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key fn" data-action="clear" aria-label="Cancella tutto">C</button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key fn" data-action="back" aria-label="Cancella cifra">⌫</button>
+      </div>
+      <form id="pin-text-form" class="pin-text-form">
+        <input id="pin-text-input" class="pin-text-input" type="password" autocomplete="current-password" placeholder="Password" />
+        <button type="submit" class="pin-text-submit">Sblocca</button>
+      </form>
+      <button id="lock-install-btn" class="lock-install-btn" type="button">⬇ Installa app</button>
+      <div class="lock-foot">Crittografia locale AES-256-GCM</div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="container" style="display:none;">
+    <header class="topbar">
+      <div class="brand">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h1 id="page-title">Finanze Personali</h1>
+          <span id="status-badge" class="badge-ok" style="display:none;"></span>
+        </div>
+        <p id="page-subtitle">Area riservata</p>
+      </div>
+      <div class="controls">
+        <select id="year-select" class="year-select" aria-label="Seleziona anno" style="display:none;"></select>
+        <div class="pill-group" id="detr-toggle" role="group" aria-label="Scenario detrazioni"></div>
+        <button id="install-btn" class="icon-btn" type="button" style="display:none;" title="Installa come app sulla schermata Home">⬇ Installa</button>
+        <button id="lock-btn" class="icon-btn" type="button" style="display:none;" title="Blocca subito l'app">🔒 Blocca</button>
+        <button id="theme-btn" class="icon-btn" type="button" title="Cambia tema chiaro/scuro">☀︎ / ☾</button>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Sezioni">
+      <button type="button" class="tab-btn active" role="tab" data-tab="cedolini" aria-selected="true">
+        <span class="tab-ico">🧾</span><span class="tab-label">Sezione 1</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="movimenti" aria-selected="false">
+        <span class="tab-ico">🏦</span><span class="tab-label">Sezione 2</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="revolut" aria-selected="false">
+        <span class="tab-ico">💳</span><span class="tab-label">Sezione 3</span>
+      </button>
+    </nav>
+
+    <section id="tab-cedolini" class="tab-panel active"></section>
+    <section id="tab-movimenti" class="tab-panel"></section>
+    <section id="tab-revolut" class="tab-panel"></section>
+
+    <footer>
+      <div>Sorgenti: <strong id="footer-src"></strong> · Aggiornato il <strong id="footer-date"></strong></div>
+      <div>Dati protetti con crittografia AES-256-GCM · Blocco automatico dopo 5 min in background</div>
+    </footer>
+  </div>
+
+  <div id="native-tooltip"></div>
+
+  <script>
+    const PLAIN_DATA = null;
+    const ENCRYPTED_BUNDLE = {"v": 1, "alg": "AES-GCM", "kdf": "PBKDF2-SHA256", "iter": 600000, "pinLen": 5, "numeric": true, "salt": "TxciZPZBOEaCH9rsy+aMKw==", "iv": "bPA2guGxfYYax4Mc", "ct": "9sNeaTet7RGAFLRoBRifp9BdHAxU2JeiPgNCEjJb8ns5ckcdfvIZ/ulRAKTJTWVgqWRA4Sa7KM2QKL1IHJ+h12pluDIC+Y71tcxGZ1dU3SOXeVn0cEFllFWDs419EsSxyiM/+Za6Of0XGn7Fvg0biX/sw41DgqqUJDps/VaHs7iAno3HvR8AcxT/hsXLqb5j3o/QE7dpnNZP+0oULcKVFmzbVR2zlzFLRdgAEdN/JmerXFBRsj3v3OkFK2eMM9I4cTJFHWMvYnucf1eNgSB+Q21QfrP4HutXkn/CoaHSapQeOu0KcWi4Cyhmbs/grqE8HXRTGohQ0GeFb/xE0fqXM+Rb/xK+BZnMTJLYfWPRGaQ8byzsYctDgvI7Tpr5cNHAqwB7caOC+JoUtvt/Q/uxcaiGMcUK2EJch5VDGuc+BxsY2TnrI3CHqWMFvcKs8/8GZBzniUBzdNBrSHjCQNqVOVSmLXZyEg/RGVq0X+YPnKdXlROmb12TBYz0YwGMMxKcpTTjSR/HAhaF6qAFT5ppJDRuMm7g1Zs7MKVSCtgblu+Z5cxCFlfujFMcKv2JVhZFg2gZPhB2MN+c7Bxrawum/xTq8F8J/6R7v0yeFeKKsm1f2dz83S4TTDEoS3cYCOwXkaJ4xvC6w955N7cV3PhAIJQKmQ3roabDQ74peZzEcc5j7/LDHLh+assIWqEq4eLv4aj1fsBwAysQ0aJBReacUaz70XTMaeDk6v4bhAeVXrIkVrQIstDmEPZ3Ey1tm67Sa4lLqZ6+pj68Y85ksEjym3fYdRP0YQqtgAk53ObFuKKOToIBLXCAefZebe3WhoS+5iuG75RCI6JgJxORr8F3hhcCeReE3ScxcIjeYIw1dVXnXFvXY+2sNZlebI3Won3sgJc/Upd11aka7oI2PBIgCb5SOjuX3YeppXTUDDyL4s237ljQOdFE6lafeQYL4SZNTzzRVhbRbeo9ZRHMoIm+c+f5unaWhC8K2X63mjWq999tVLmSoDKH8LcNtaN/qWpbHtdjwpcdAmOIpOHYIGF7k2aocg8VGirYA+glURONVzuMH0QFpKioUmMfJvBup7Jse0u2qqusJrXPNpxoE1+1J4AMrsZkyzgi8mHHGbwufjdaWFH4ovVk8faSNPfPynj1N7C+Wk2XvVMzNoiehZema40WxWid2FGDZaq033tCwBbcVeipG6eHAixFaenLvt8x5vQree0Nf3oWl0DD3z2LINt/wpfBkO1z2vDzmXVXw9/hk3kA9zpK4HV0SjRZJ7B8YMI9hxDr5u7SuDwYe0tu1W6G3DaA4+3gW3iW5eLap5nrmDhMShG0twg32cHjKkZ0o2usLoo+eOotQ/jtdC/bDfszWlVJ59k/BvPxdVu3nAEVh48LdFRRnPhltrXAeEKzTAn40Isv5sgPwxP7pVUz9aJ9+dhhsnUHJWa2qvdGwagnLYRIbiGVspbfpcQSYe8R8Cg3cCh9cw6pdqokQaqp+17TcE7K3QLcefRpzktShpG1AlOWDbWsyK66WY8+7v1yV4P3FQVeEy5oPVjwTkqqBBWuZexZCpctTFGhQXhlh4KQW0qsy8aYw1uMgMbxaSNZOid66OWPAPTiCcAaVR/64+QdfW3I7aKkEbH7+J1ujfpPE44yfelF7KhuqMT4G0fu2fAMJs5twAoVuZr8GxZ4PnSZ2IkPucTMkhe+uhpTCGoF12yvH6OP0npADpsEplPWtzObx5E7m+xNq1MDPk1DCb3rSKlQ7mK4j18mqzejLs6Z2NVenr1YPc8dA2QDY1cwt8x+TGjghy8GAdE/PlnSBjoeOlzRUOxrTO65pbdvqYOUof7n3PSR7hCVikuXMKHVEF23kNuM4wbnWxZ+HgSClnSpiB98PTxr4+VCZzAqEmU4Vko9YldxEDebIgGtEmGPVZODwImgk6BsB57P5JCn4DTi6KAsizDeZgbBh1IcK2n8HugvQ+YtpoZelz5OBTTq1iiOhBZbuAGvQY5xy6s4zdJ3i0R9kja8uxzPNyqgwPJdf3y+/L4NbPNUmgwglAT6EUJehC7Mm0KQ2Do7gChYnxeWU7Z4ksBHfMS7RkUpEBSqylor6wN29X3j3nxoyRgc0K6dDu9B9hrbBOFP7IWE5fjoV3tlRebapNG3y5jx9LiIAsiXzd0HHO+ZWNIBECgbPCEsjYAnkvW2ymJxhtwlzHnJA2EZiq/rDcR01EpxmyPZIbZniHg+6R920pPwflr/78pMoYestD0J4dzpQ+/g1IDBeBPWGs2pAQ7CclAahdWMNHEBDPewLA562PkI0ljELrP9JL11kx0ntUrMGtd7Mk//77YS1ZGPmSczQ+EJpZ3uOkDct4tKT6jaOphVvKyXUa/GbHvzHnf1Pq15iGSDlOIqykiVO3MlSz4uXgXRPOy17LQAts1lUMLvpyvM29WcH6eU3pZ0Qy48tgMSVQaJSmiQZoTTabcAyGWwzhxgXaMEvPPa1/CaHM4ik+rifMl7ZgMw5I9Y2zQawRxsZWICiMsmREuDxNOfmZF4khXVNSDH4LGAeO+MfYJfvz3LfQnzzxOWpwnuUsgrDJ8r8Yl5z85w9FBjPHolBefPRjVulHqfTBK248uBx4hd3NEgmM/jl8ctzLQQHgctH9Vdi6OwviJy4/9zvtLCWazzRtgiaW0ejo+n1uhue1e9IiALcwJ7PpKvCM8NWjZVAiiXnKQFkNZgoprsFAHQai7eS95ifdgHXJXKQoTSB0pqH2Nh065D3MBpzej8LrpaRvRA+JDPlKy4d8FWJBVMeZh76wNX/WhC5CtdpwqSiE2wDkdV4Kfiu5JWkANwHHuxxCG+Lzw6NIOZGizSZZHCJHB989vKXZ2AQFoUTpZweCgv8va0Fv/mAr49KnvHbjdePDtq1xXjpG6aR8si1sPg9fMsQ6Bb7P2A/MdK7YgsFwOuJ9d1lpYwazvIlQ89DqC8KyIvEiNkpMS+hJN+6Fg/jKdkTFwHmJXbv7dnhezigW2KG2+LA1k2RubkmXGoR8beWh+IXiZmYuUvwWY5RyXpSOoWDXPxiT1n5g27TvOLzmmv3uL4A60qWH+cxmSLbieEUyk4OnL7V89cPhAQ8SSTW7gu3BwTLsSVlks3UpHyDiV9pkDABHB39aDgIGDeE/5ZVufyBi58vq8WtPXk/qixJJdMpK9Jjyr+mOrB31bnMnH9+y6WHjXcqhJeoCDNupVZcUwT5nb3QF4fJQtJ4gpExokKsKlaQC3rM043yiSa+Gevy59uup2QELZhbttUbc4catfWVG+me06jjU8xf8sk1EOaMI5jLnTMnwBWG7hBuZYoIDI9jEHzRAc7gsim4OCX3MWgYxo5mmz9SKVuJZ+zwjisClQjFGjUqeKXCb8Bh30BBmPpgkeGDy3HyNbdh6Y4L8rAqCJQQN4sMkcEatVHvHcJkedO3LAkdvXcQPX98lB236akZUB6t0EVI+KBxPAMuIny4VsYNLSBXAhJJgN9+Y8LKxclSixi5V2X6YN3lQB8GGxSaoNwMcEylBa7XuCOveP7uagjncC7dHNu6thnw/xcHXWGIdGnouCDXXOBVPINVLzc0ayR7T4Eda/Owq6kez58puuJt4QFYLzZLb6nQo4M9LxZxHXnsEAVMqLb8qUdXbj6noVeTQEcrl6MkRcRzRp5r9GGd+fcTmedhRIFk3lUYNCxAyrEdJzlpiFNAEuamAO2zbXnPE9W4DVSLMCQVN+Dwypts0p7L8r+zIZ8HREZUF59VaI3GssDxxAcktUYUpu9z+V4o3BYwZWQm9n9XgzsBc/KF3ABzzuKrX3gVySLc1Y16p9MmigedqlDAGhn9QFdBuNv9LEjm3o+OsChZmljAMgIsFUj636Wol5pdFi64RWKPC/GgDFEv+tTH1fkgoj6nlWdrfuZU60U6JFwhKIUGqzeDE474fyBGL98bZyNnfzozgMPZ/uT7HRctlcDkwOXw+ui30JKXbprF+wMHGHMr4NkyC9AxaUImYjIvOGHXtAmL197V3JytMLJPMsagEnLR+bc24sMEvE9sTtpz97FlKV9xsTFYgBJwkIWOC/lPO5vSxmaOuWoNoLM8bpmNgUwzRTipTxZSf1/3gwc+3sYXCXgpz1Rr6W8s9oQ+PS1AE6t40HI8JCsKa/GbAmw6RtvqTxH82pw1l3gRioBhrb/r+LU7ZGH0cPKcHxtYqg4Fa7IKx1pua/d20kV4HzeP04F63awhhl9i8Tkrnr1XLTO6JoJpbFpMohimmamVD4v2oWdLJZVEMJVWLbZ2FKPrKUnJlNQ2f4tE+F1ofxbDvG9fSD1RL1+4tEpUf2YBrmmP5jVRnV1lP9tU2RsnnNBKLZLimTt9B1GUVqdBJXge1xeozTGw5a7o0MQvFgzXKzW4jOAN2rOq3GsfgDrC6cr87jBD7Fp2pxfAX0plMi/3tXIc77BPynBtaUJfuMXtAqHFsuPhVbSTIDSrTUEBuXbNE7lcA7P4Q8zhjbJG+3vWeZstNJXEvpV1b/lstdYVuhidA89usvgEX2klWSebaDjjAZrWX83kCBfomEsagS4C75mhstEZFiaEobi3UpViejszaFbVPC+aQ9xlL0MfmyKDZnW9YAHnF+29xfl5SCM1NeKNVoJTqlzbhn2ahM64VpmvCPfQAbWQSvRGAFtomB5NuG7M2lWUU7U6GS49YjWgfdxCfatIL+PkSgm5hbB1aHUcqPHmAfUw/yeD370G3Uxh0v3m+qKBCMjAhRf5GzwcearzSXQMRNK4r3rAvDDGg2AqJEziyvS4Bio/01jxtqxXIEl8CKiSeL4tA8SFYGQb+guzPsBmiLpTnkVoH3sw5PqLE6ZGM3dEUtyVjMNIR4dTM+R82PaGyCf7EBMIFYFCq9+LrBrD7cj+m9SlIGw6xKyVLFigdGTyZL52NWdS1SFnl0ILit4T9nUU7PSPdq+a9X5BNugrVHvlCRrO6FO7hHA9wbABAMQ7lVwImDax1l3AxYeBV3iqEdAXLQFbnMRrzkk+H+iU4YS959tanBR5nX2e/Bz1H+8ndGrIvqrqrUlWg+GyRpHzZsLXhTtma4gd+NiYcUAOKokZ9lzdiBZnr0CQiB6qI/2O7s54cHb8ntXo2fxI/raKAHL4W9MK/NN2DyCEPZnX9QTXqp8SR4qeC49mEzXyOfO4AOpJnUy2pH3r8AJgbzE0RtYGI58E7FHIJey+Zoin7NMkVDnlTMrToytRPoA4CY/+LdKYuH8CLsRrKqsuEyFkihoomXZAbBQ9F7OvYB+9JuItWoUUG3lk2sUA4aPuCFzYPexgCy0nEQB44DKYfTUDfWhkK+8sZWPM+6AkMR6ph8goaClixSmxWhocPj2P1fwR5mBKbpB4alizPfEXsBGRqlXNrf4Y2g1nwXq40JOkivCboqAtMoPN178pZq1BtiHTFeG+zcYw1e2/oiTT8Vmw0GxOLR67o7tynFYx10sPuzOkzeEcs4r6Xfsisq/ywC777O0KVmre3SZf7UWgVUbl1VHml5Pw4GEb8WIlBkPTZyyVDUfIzcQPbnbqWzM3lE1I+SCH3JhsM5XHBiwDtsgC//VYWGpUTLQo7XBY1B5ZKiBeeRhv4jF6Wko/87y5JX5T10JNwfmA7I2RrjOkGPOn4lYAdfcA21uZ9riGIYWlarsaCOUwTUe17VaCBnXai/bBObz4WSiU1KKtQF9NFwTEt54sOf67c9UgrLhmGda48V7V1rek3H79XQs0icbqIN5ayh5EThUlINsS/hh/lDjmm4FYpTFL7e1P/kH42BgHgkQknxDYyw6efGmvEj4eKfPCSJh1P/u1WEsiTjOaoUah4/qiD8r1rnCqpSSCwI2f2NLNu9y8f8waViJMi2atlJ3Ceaw4vWvgPHo7ge0NHKejEWvtAv7XwABQh7djkvAE65cId46tePzEbJm63x9Q0wbL/UC2fSNKxDWARCzjWRr3FMdWEnqikLirDMjxC96P5P+9L+DJqgbfR4wP4fvkMA/fb0EsnZDthNVh0HXngvNWLAKdVUhRT9FufGuLDrR0jN/X1opeeOpnUz8iyNab0YXWflhlqbgeWyG7rFJys2LwIGuMKRZ6JhGu27B2DNxkmH99eW7NtSRjd4JF2HMF7dYEN6fH6jv2rH0DlFRbmmcCv5eSP92b9j9/nyhVrP7ErDcCBFY+s5qqP6lq87RvB/zabQQAEgWZQwVBEi/05lGIP7DktSxBu6A2ni4P/Eeucxk59dF6G2JGUbz+UmyTFHSVksw88J4u/pqXKanvgfqu4NtNxh3yawnSOwjtqnK6DjZrhxznKLHXFnh7Fx5MbXRvbfSrC6XXVe3+0CyLmHrnHHKffU+W6mASEcLuDXTsoToSd2HeeKAyEOPdLAVH8rsWRfo21Wmmb8qQnwWG0XvAJQNfrFqVdgr70t3jiz5lG39otAQUkTy2mLSgqoXfo/pCRdnyFfQDoS5l/b7192bAZRiB7Tqe1JuZXOhm3DJTXtbJQJyk4q6BJk3U9iL5jIABngsbggUht1pomhpqA5lNKkKv/DEN21RDULhrH1Rud0OYAvxYIQXCk/Kf/FEvJLdEzeYfaodvpAOXiLOtLyuXLdHviY+0Dv9ZS1tWiwo7rm6mwAHLNJ4qNu5Kt/ygWx1YpqOqRm6VRmjVA7SB1bsfWpxC3as3VirrGypiWPW7RC8gsa49zxt2xHUYIqIMwOvG0gGZg6X0ftITWvAAifM7+YwAC4XEvuRdFmWyL+Z1vTKoKOrsGYs/w7ciTI53/bXqxdURFTzSK0hv+3TeEgPdlEKeibijQb0vgByeQ3uXXhwoOpJ2aIJw2vmXQ+4XzAyPIyBs7tBNQDR9SRE2aV5mg626Q0z1135aXNma3kvO5OMk1VZoiCs0eQ2Ra46nWTK1Ww26Qqq/5D0rHUuEf0fbQrh7Y5nrQ+34HVjT3FAaTdj7fE/d75spNbkYNdz+8xJxnLIUd9y52TdbiPCCAfneC86/A/HrowTCeSr8aE1Dgb4CnNe9RMbXmYIF4AmsOEflu5+jvgDiv4WjBAZflwlEPT/xko9Pkk5C2vDWLbADTSoOBc3Cl5yvA62IFsuDZ/xTuS3eLPjYfeef8bAlKYIUDrrklTXdvVXLZ4JJgCWalzp4doaBlT0M46/6Z2gSTFYUVOPVvnSkABiASB0Wp0hlVqhvqSbQ1+W2IZvBiZiBbXW5MkqMdisDZ6uUIhxoqxbfhaL+EHC9GXCSGvDi5E+IqLnpZ84lvfEAKzu3ygqsR2ge1P4eqhiLR+q27VdlwHYyJXChJnaDvVnPZESEINpOawqoL1idi6QesMpYd9UDvn6WXNpShMg3S8EJTQGw/dHPrh2Q7qzBwoJpbQ99y6TXyTPj3qkBUq32R4/uuhxc0NT82lcRqXTXQt6IZbhUGIJNADgQZqsRyU2Wv0blVZfhVYPmtGkqat7IKqRbJ7yrEF+EAUJhTALJPV6NKbKMLqY2zcmfVBe1nIlBb7grIYkW8kyzy4aOXwS+89PojxJrq8Fac459cI7rWIqV8JQF63mlhw8u71NV65eZNKT1M/HU54cVrFjP33n2dqJd7X5Z/5Bvn9dHtfgqiOEUmNemxEZRJMh350gq0nxLUnN1UzbZJL/gNc00KA2kQB9jUkwFSkotM6q+8+n5EfA93gxhIL5YEQBBgK3LjPyTV90l7Gzb9KE0E9/ZrQCTKnG00Xjw9PqdmDIkOEPRvZf+5EqqS6c4OLcTndM0cDcSfFd++m2ICbKgVma9+Hxy5aXlDMGWiLMN89DMSnOTsafyL/t+YMwOMDBMFk0TrO/BfESHmzt3dYuxuPsvSJMpp7lhKs+YhT6uvUusYH934qoe4fRnEKqbyeIhbeS1KIU6Bm9hhmgB8GaLCS11lLZm//M2se2RHX707tGiMV6z4rAaou29doPcozQB+gZNKvISQd1v/hHGwBJUsoVqm+CTDhWZAirEreX7th1uBC6CoAskEZiHm30AvMr4JOFmOpejQBWVVruCfzoFIw8/csgpFSUiDa19IjMhnQ+sqb4HT6Ay3LuTBXGFszwWSkD8G2EiFLgS+u/9hf6NhW9m+76BEccED7BzgClrfPg9k6bw8jWCdEm8LW0wNL5XG1aQa4MypClr7eTqsGM/i2VFji2aybeb2jYmzIsseVDRIft6IWd4J0ynnZvdUaFnw/3r6HLiQXEMUt9x31n1Y09HkiiGcC7Ua86ZMYG0CO0KBVSAv6P5XV7JXq5HDmOSZIMVoS9+XRtx1fZxhoo6MkGAKLjAkgmaTGp0KGTXqJNA9NhBk4W+wuDP6bFJ6EINDKB6XqrI2ZxkQDdCUrNI6wywFuq6uMi/9ogjhdum8VxT1PRXtWcPeMmWotlRVGXUsbKWG7gnY/OhFfJEvJiZuIhFKmUMLsMxPP2OyNFUhFCp4IfIlBCm6HZSLwZ0JqPlOrEDkpIWoqntDUzPGNW7sUj3pWjSCzAl8t8f3aliUUt3xeJv0X/sZ6X4GkY/FaQi7NnwuRcRCuFQ0TOkfbqOBhrXsQqeJaOHB392NDuje7FS3FFNhDNlYib2guLG7S3vUQAPsWdHM/qvW2XrZFB7hGtN442qnJOnLMCj7cHqu/7a0rdxQLDlKCTSFjLtmuDeJ+BVW/FfTZQdEdg9L7yLzlP+Hga8POOb+qWtFtmF0NtSvzIq6ehu0Q4DJS8Tr4oILt5MfV2gg7kK0oI75EucFv39oJKvvM2zjgOpkmIsrBRAJKFzEknojF4fdgsbMmy1uKInH8emHXwz5WaVIdup7CGvkqNasL/iK64mwQBcTPkdo9cPLrS+orwRJ60HmJYokxOJ5DzuwAgoYmKpO/YRa3WvZ30tl6WpLVBxmO5YEUIbpGuuUpH2xmpODA+2poiUy7k/Xf2bbqUL+Jb8xO8DeG3IiG2WL51m+HlaCOqGH/cs+d2qGH+2IWRm1SZo82jw1LPBoE2hhkpowsxdPpVNk4cCcBqxFEWr6OiCdHTKLhlKAlRNizgRPMcNY+8/LZYG3+k2efnz21Ehi260vgorUFYqJc7WK758lGoJXrKQ8L7X0yBaPBWMO02e8JCKNasfu2oQSAuaFx2ja099CYdJDVfLIE0bxaqba2olAqhYZsLHC6NIVl4THSsGr3YNLHGjTnmlVipoe72hYv2/tlbw9T1uDLrdXhavKX4f8hk7BReD2Kh5RMEpovSIW7K+bND2z06ruVYhnv0QyH87t9C23LIzHce32mxo0Md9XXPcdAv+1+7gMbdbYuCCY4xieAypcq14Nab/7Oi0dG805keVWLdNlhHwljVh1BxgRLb8cd43QVzmDtgdRowabJFhpRJWv7bzaoUQFA9xETlA2xGsoPe965zQyF5RyCGdmG0rzveV1jdof+9r1xi4VBapDF7DFJ1VpLEsh18fG207VW2Ka32ziLoCRdM2hjSbd7gsPpvlSyyBaury9AZ7fnEAEZFNjs2eDZ1z5CJSnRJuj2bt8kALU587HwnauEwozm3kmxYZdcdZIucSxq30Bhy6kIYjrzwhCUy1xzjvs22bTg909a1hVmlUz6pJfTBBlcDAtahe40VCRu+zKCYtUDp+DBrIJDzpkuoeiblPa2Z4SXrPozWofcztw07EOxCFUAFWzXfvHEh8wYko3vGfFsydkufw3S6dxo4/CLLgCwuK9b25Yd6I5lsR924vUjHmy91NpRAFNZZ08g4Zyn/BtkFdRgewtNNXh6b4gY9d1hZVRPdzxvnDEG6lF0g10nUr54WGr4QmTyPYbfUIx5JJ8fyhTJZiXEnhaSQqHp80kOHx385TfzJ3rEpnSKMCqJgQWdeV9AyQn3rcsBN2Ls43seYBWnMdg92nG3BGhFMqvCwV4bvKpubqBsBT6HPdN2wUpHDqI2qbyjjQdv5FfHR2oXrKwrMT1/18KROeCcdWFjhtkKSkaQMXm99R/g225WnM80r62Vmh7/lAQ8vwhty4ZTrZJ6H9pILYnJiUAS8JYloE/K1/FQ9vmR06vpihfFbVdGJQPcCmxdmrTRruk0aS5fLnRwRCBJqqTOzMgLE00d+Fo8rqGMT8iEIiBKzt+ktJTG3AoXSu+ANcVst8qYw9dnz6ag2doCA5Zou1O26J73MVXq1NxHloozH9SfWddNFDpFyGSZQ1Y0hufxRtrcdxTP7ro4CNXl4FOZAhH56f/CMZIfMkTEodXRZyViUfikPSeWWPFL2YUyLlSDicInkFRPDeD3hE37moGmPjB5HDCY88QNlfRt9h1l3Lo/Mgd4CMsgyhTjyMSlal99EbG30LyCx43wNyc9cg96iCRn+E5WOH1y1ej5EoJJtgCts+wugS9eA9hEoewrJz6wPi7lNEH8Ip5n+38FlolsW2ARlbFYSY7ASaqYy+qnjBhsdpMVxRaPdzNq0dpxJ7nxjaupVPIkwvhoKImaokERwVwJW3sAwHUsG0IGccZ593oIJfbLa7l/yTXuHaYgwPSh6uC3LcuZYJZaJ1t1wnOPSN4RRdpnD3iSXwqH9+W1MQMHidYC+iwDyRXIRpquV298HC/H7fSugl/8zcdIuhhOpfvjjUJhly+N9vbLdcdx4oIDy2PFSCgxnpGzMEmIQoihrO2sIVEodc21E1S+mXT++1qcEBDQD7FW3tU4CAgGeZ3kZKNEb+v5eacDew+7++mqwlBfWQ6v9Y7FvyS/zk+iiJJ4eIEdW6JoXyrqy+32ivwRTk0hEyq9gWT8hg95kzY5lTAPVnmO7mCFijvQ0SsVWqcHZ9XG9sUXoCvENXnyoNY1Tz9mx9nXFutxjRdbuv9fd7Eo4ssnejpMGEif53sAVLJOPx8QJ2oMYcCQyXrvFEzVbl36VCvCC4C20k62J5Nm0QlQh4zTwIG9E7fN6A/TjTj2KFZ/mrdxcdS/eVFsbWqJWCCEBdH5Nq8ahsSpf7l5Dhfh7mwlWgGOQaDQe3f0fKSs+voPeScr24g4GWzb8xmuWkEL8FAAs1L7Lz44nL+iiUCe/R+ck4a6eax8y+8rubni65lG2EQQiCwhxbV3Gb7NP6sfTCdr0rdndjmtd6u4uDPLxze8iNxdrZv7el2YHT/m9N2l2LnsqaByteMe8TknRqH1rh7V/51zHDonrzw20J0HDrN96cFfU1cIg8DwWI+JkcEzhSPhllAvmLVBgTR6CIeRC/SXmzXlAt+acdrWLaDj7bRYNxUxH8A8G8XFnS9AmSe4MnPQTW+/T1ZWACVEnHAE/Ugf1G7jo8598RaQkt9xhRZkVC/CLnWmRutpb8DSnYEkTgo4fIn3K5avX9XfxTwf8u03QPg9llMHIPlcnkedCz7mtFBFcQoKEPMXKsz/sjpd9m3Y9p2DOzwHxS80vg3zRwUYd+OtZpvhts/j3jgTk52YDY4Zhpzc3ghzA8d+nwrFV3PWSaL/CKSBKZxpXP+Yjvf9Yv8rq4cn8U/5vn8gXQge0vun2vcafREsF8s+/0kv0xbsaksvrfAU3vWHFMRGpdUsj0gS8SPwa3xTbH/d7JmmnOYDemGsxzqjO54Pb/qltvtuju4viqQss6EKsdEL8zniElWGs4rKSIbq3ymyNkk499jxFMdCQ4MQVJCFOVSCWdY0fVfzbnTBxRhKTJNjQc9o46TV2Wqs5frZ5onJnMm7GtH0F8otjDDDx2r6IPfzbz2ynw3ojj0WGyy+P36uipOhkdVfwkGJoM9xFshCYIMSDwd5Z32RBoTTQS04kglQg8vJEkmW4Y65dCCBcLlinN5AY/dD6f9qdMzWXOiF7j/UroG5gBF4uM2mySoJo0vuQ4s4dbRMbBfE51wLGYfnTYudwumYM5Wwmx2TN8drrA6/MbHATDC8b+QNWLQo0ToKhSSJa/q5ThA+a8cmwBC+dfS5afboZvV7kco7e3IqGOSm8MS6CtLAINxjmYtSJ7+gP54ak74tFBv/03fcw16GGIpIR7c2GHtN99GzDpbTFTRVNE2nlDDMKeof+ouGtgwEPq5sNYpg/hf3cCf+JbMFc3cEKmyVMdulPfGVLNbLLtOXTZ/nFZg5iG09A64LF+1CfuG1mAQwjlfZ2gppCp+HjhPp7XTlQvuv1kDRf/0aFC3I+Q8ajZTL1w1MFNL4r17kqkCMswO28XrJimI18vTGP1u0wcz7PfVn5OfLZmJ3IHDpYYDLb+95kNeMUL8YKWZjLxqLegDQhfJN5V7E7ujXj4CZxDJ1iGfVjNsjEXFyw+dAhyPwToRBTgQfoU66F7JhKn2nwmPOgFkG6lfdK/clGF1IDLo9qV1dI/zoo1s18suAV4oyYPITQ91O8uiBl1jODQdzjoJx81OgkA+DhvE0Kh/pz2SNgtUvBEAPomC9/mTafJVqykpHhUiSB2kHDTydQEoY8IW+3NBoXq7fDrzjJb4bQYAvemjE/pCUaDCV6EWoqvL5izZuJAsb8Cy7gvS21D28Snp/A59syIPTrKv+JtOWIU/HvnUuiezurmDEAZHPEiYNpQAX+93XgwYn61WRET/tqEOd8wMOuYE/Pezq8BZ2GQCh6X1N4AbbVqHlNvRQzkf9LtGMR0LG/bMn6Vynd3vite6vZ+PffNlTNUboNUw2CYgE6O7pW0KB1nOeilTeJlXjitmwpu56zCIQxUhQzkjzBJuwNnU1BUfzKemyDIeNK+/T1b2er17hdBH/pDHlUicz77inahLAQ4098yKFvly6i2vNWEipqVcOjzmsYmZ9MPxa8+K6Oxm1TV+Oecr8ScksogAzjAqfi70kPSK6N2R8P0d6ThMjVAMhj5E1TezLpqkZ2Yh0eiXkBTjhRdw7opG+EPdRaQ0TvhGunX64fNr2VBbe+1zx2JzgU8e1NRkWPb+kKozlSVLAGxdd4OVwVgL6wr7qnlyaJ+m2BBcJwmHAl5X1zjFqMdAWocEkz4guZT+9bCPYuiGPgOp+P1I6OxR+yefVRCgIgf20A/FR7F4KQNTi+YgwJ7ZRm2SJ+Q3Fu+W3bn2VkR1+GS7uazX0w1eDnLM90hKNPTk8ukw13E6G8FEA551WqdYLhXyH7SuE9ON2hAksffMgIeDcU4X//9982pTnag9wBtqMn9+Zp3HeAcimem7HLtNWlc3NdN2StFVNsuK9XcBvPi40Og26ToMsAGqMUMc7FPs8X7jjorgiYhRktrn3ruquauL7XA0J3osRjL7ACH3eT/EoqMpEYWvVq/RzJY8BggO/Ga23+gsJmlGgtcB1NuwsaLn1r53K/ggDh5jAqs+QfONRYrl1Tp2Y+S2GZtnEjGGmZvA7t2YHIDdcV43KtnOj6IorCXAabtPpGzk3kIv+2K5m4dIiO1CHF0Z4lWCxJZCg8u3rHd6NPd69B0BJMA4CxMa0MqQzbAatmCtgYL57k42FWe++4+rCmFWieEefcRH0zc4UgHB46qkwe9vranrr19xkmmyxMkYGrLz7eMM8u0VkzMh2HvrhtSevPCJhPIkyXa4iYmCZcWjfz+/hOG/aHaJJOhnIiE9LFdGrZWSDF1GSNA7LD1UUytBkvt8A5rTsLrnFZ7FxDkwDwGwY3A/DoUWFVF2SQCtPdwdoUhBWD6Nbfy99WgPg4Fk0mICveUxU="};
+    const ENABLE_SW = true;
+    const AUTO_LOCK_MS = 5 * 60 * 1000;
+    const COOLDOWN_STEPS = [2, 5, 10];
+
+    let DATA = PLAIN_DATA;
+    let currentYear = DATA ? DATA.anno_default : null;
+    let currentTab = 'cedolini';
+    let currentScenario = DATA ? getDefaultScenario(currentYear) : 'base';
+    let chartInstances = {};
+    let nativeHitRegions = {};
+
+    let pinBuffer = '';
+    let failedAttempts = 0;
+    let cooldownTimer = null;
+    let cooldownUntil = 0;
+    let unlocking = false;
+    let hiddenAt = null;
+    let deferredInstallPrompt = null;
+
+    function getUi() {
+      return (DATA && DATA.ui) ? DATA.ui : {
+        tab1: 'Sezione 1', tab2: 'Sezione 2', tab3: 'Sezione 3',
+        asst: '', prospetto: 'file sorgente', unificataPrefix: 'File_',
+        bankList: '', bankTransfer: '', revName: 'Conto cointestato', invName: 'Investimenti',
+        p1: 'Tit. 1', p2: 'Tit. 2', p1Src: '', p2Src: '',
+        kP1: 'a', kP2: 'b', kTotP1: 'tot_a', kTotP2: 'tot_b', revNote: ''
+      };
+    }
+
+    function setTabLabels(unlocked) {
+      const ui = getUi();
+      const map = unlocked
+        ? { cedolini: ui.tab1, movimenti: ui.tab2, revolut: ui.tab3 }
+        : { cedolini: 'Sezione 1', movimenti: 'Sezione 2', revolut: 'Sezione 3' };
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const lbl = b.querySelector('.tab-label');
+        if (lbl && map[b.dataset.tab]) lbl.textContent = map[b.dataset.tab];
+      });
+    }
+
+    function getDefaultScenario(yrKey) {
+      const c = DATA.anni[yrKey]?.cedolini;
+      return c ? c.scenario_default : 'base';
+    }
+
+    const fmtEur = (n) => new Intl.NumberFormat('it-IT', {
+      style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2
+    }).format(n);
+
+    const fmtEurCompact = (n) => {
+      if (Math.abs(n) >= 1000) return (n / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + 'k';
+      return Math.round(n).toString();
+    };
+
+    const fmtPct = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+
+    const MESI_SHORT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+    function fmtMeseShort(ym) {
+      const m = /^(\d{4})-(\d{2})$/.exec(ym || '');
+      if (m) return MESI_SHORT[parseInt(m[2], 10) - 1] || ym;
+      if ((ym || '').toLowerCase().includes('guardia')) return 'Apr GM';
+      return (ym || '').slice(0, 3);
+    }
+
+    function cssVar(name, fallback) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    }
+
+    function getColors() {
+      return {
+        text: cssVar('--text', '#f1f5f9'),
+        muted: cssVar('--muted', '#94a3b8'),
+        border: cssVar('--border', 'rgba(148,163,184,0.2)'),
+        card: cssVar('--card', '#152038'),
+        netto: cssVar('--series-netto', '#10b981'),
+        enpam: cssVar('--series-enpam', '#6366f1'),
+        irpef: cssVar('--series-irpef', '#f59e0b'),
+        galeno: cssVar('--series-galeno', '#38bdf8'),
+        fimmg: cssVar('--series-fimmg', '#a855f7'),
+        partner: cssVar('--series-partner', '#f472b6'),
+        danger: cssVar('--danger', '#f87171'),
+        warning: cssVar('--warning', '#fbbf24'),
+        accent: cssVar('--accent', '#38bdf8'),
+      };
+    }
+
+    function isLightMode() {
+      const attr = document.documentElement.getAttribute('data-theme');
+      if (attr === 'light') return true;
+      if (attr === 'dark') return false;
+      if (document.documentElement.classList.contains('light')) return true;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    }
+
+    function toggleTheme() {
+      const next = isLightMode() ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      document.documentElement.classList.toggle('light', next === 'light');
+      try { localStorage.setItem('dash_theme', next); } catch (_) {}
+      if (DATA) renderActiveCharts();
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('dash_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+          document.documentElement.classList.toggle('light', saved === 'light');
+        }
+      } catch (_) {}
+      document.getElementById('theme-btn').addEventListener('click', toggleTheme);
+      window.addEventListener('themechange', () => { if (DATA) renderActiveCharts(); });
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (DATA) renderActiveCharts(); });
+      }
+    }
+
+    function switchTab(tab) {
+      if (!DATA) return;
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const act = b.dataset.tab === tab;
+        b.classList.toggle('active', act);
+        b.setAttribute('aria-selected', act ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${tab}`);
+      });
+      renderHeaderControls();
+      requestAnimationFrame(() => renderActiveCharts());
+    }
+
+    function renderHeaderControls() {
+      if (!DATA) return;
+      const ui = getUi();
+      const years = Object.keys(DATA.anni).sort();
+      const sel = document.getElementById('year-select');
+      if (years.length > 1) {
+        sel.style.display = 'inline-block';
+        sel.innerHTML = years.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>Anno ${y}</option>`).join('');
+        sel.onchange = () => {
+          currentYear = sel.value;
+          const ced = DATA.anni[currentYear].cedolini;
+          if (!ced || !ced.scenari[currentScenario]) currentScenario = getDefaultScenario(currentYear);
+          renderAll();
+        };
+      } else {
+        sel.style.display = 'none';
+      }
+
+      const yr = DATA.anni[currentYear];
+      const grp = document.getElementById('detr-toggle');
+      if (currentTab === 'cedolini' && yr.cedolini) {
+        const btns = [];
+        if (yr.cedolini.scenari.excel) {
+          btns.push(`<button type="button" class="pill-btn ${currentScenario === 'excel' ? 'active' : ''}" data-sc="excel">Detr. Excel ${fmtEur(yr.cedolini.scenari.excel.detrazioni)}</button>`);
+        }
+        if (yr.cedolini.scenari.base) {
+          btns.push(`<button type="button" class="pill-btn ${currentScenario === 'base' ? 'active' : ''}" data-sc="base">Base ${fmtEur(yr.cedolini.scenari.base.detrazioni)}</button>`);
+        }
+        grp.style.display = 'inline-flex';
+        grp.innerHTML = btns.join('');
+        grp.querySelectorAll('.pill-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            currentScenario = b.dataset.sc;
+            renderAll();
+          });
+        });
+      } else {
+        grp.style.display = 'none';
+      }
+
+      const badge = document.getElementById('status-badge');
+      const sub = document.getElementById('page-subtitle');
+      badge.style.display = 'inline-flex';
+      document.getElementById('page-title').textContent = `Dashboard Finanze ${currentYear}`;
+      if (currentTab === 'cedolini' && yr.cedolini) {
+        const ok = yr.cedolini.quadrature_ok === yr.cedolini.num_record;
+        badge.className = ok ? 'badge-ok' : 'badge-warn';
+        badge.textContent = `${ok ? '✓' : '⚠'} ${yr.cedolini.quadrature_ok}/${yr.cedolini.num_record} cedolini OK`;
+        sub.textContent = `${ui.asst} · ${yr.cedolini.num_mesi_calendario} mesi · Fatture netto IVA ${fmtEur(yr.cedolini.fatture.imponibile)}`;
+      } else if (currentTab === 'movimenti' && yr.movimenti) {
+        const q = yr.movimenti.quadratura_bbva_isp;
+        badge.className = q.ok ? 'badge-ok' : 'badge-warn';
+        badge.textContent = `${q.ok ? '✓' : '⚠'} ${ui.bankTransfer} ${q.n_out}/${q.n_in}`;
+        sub.textContent = `${ui.bankList} · ${yr.movimenti.num_movimenti} movimenti unificati`;
+      } else if (currentTab === 'revolut' && yr.movimenti) {
+        const d = yr.movimenti.revolut.tot_diff;
+        badge.className = 'badge-ok';
+        badge.textContent = `Δ ${ui.p1[0]}−${ui.p2[0]}: ${d >= 0 ? '+' : ''}${fmtEur(d)}`;
+        sub.textContent = `Versamenti netti ${ui.revName} (${currentYear})`;
+      } else {
+        badge.className = 'badge-warn';
+        badge.textContent = 'Dati non disponibili';
+        sub.textContent = `Anno ${currentYear}`;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Rendering HTML delle 3 schede
+    // ------------------------------------------------------------------
+
+    function buildCedoliniTab(ced) {
+      const box = document.getElementById('tab-cedolini');
+      const ui = getUi();
+      if (!ced) {
+        box.innerHTML = `<div class="empty-state">Nessun dato cedolini trovato in <code>${ui.prospetto}</code> per il ${currentYear}.</div>`;
+        return;
+      }
+      const sc = ced.scenari[currentScenario];
+      const nettoMedioReale = sc.cpb.netto_reale / ced.num_mesi_calendario;
+      const credito = sc.cpb.credito_irpef;
+
+      const kpis = [
+        { cls: 'hero', label: 'Netto reale annuo (CPB)', val: fmtEur(sc.cpb.netto_reale), vc: 'c-pos',
+          sub: `Liquidità ${fmtEur(sc.liquidita_netta)} ${credito >= 0 ? '+' : '−'} ${fmtEur(Math.abs(credito))} ${credito >= 0 ? 'credito' : 'saldo'}` },
+        { cls: '', label: `Netto medio mensile (${ced.num_mesi_calendario} mesi)`, val: fmtEur(nettoMedioReale), vc: '',
+          sub: `Solo cedolini netti: ${fmtEur(ced.totali.netto_medio_cedolini)}/mese` },
+        { cls: '', label: credito >= 0 ? 'Credito IRPEF stimato' : 'Saldo IRPEF stimato',
+          val: (credito >= 0 ? '+' : '') + fmtEur(credito), vc: credito >= 0 ? 'c-pos' : 'c-neg',
+          sub: `Trattenuta ${fmtEur(ced.totali.irpef)} − imposte nette ${fmtEur(sc.cpb.tasse_nette)}` },
+        { cls: 'accent', label: 'Risparmio fiscale CPB vs Ordinario', val: fmtEur(sc.risparmio_cpb), vc: 'c-acc',
+          sub: `−${fmtPct(sc.risparmio_cpb_pct)} tasse rispetto al Regime Ordinario` },
+        { cls: '', label: 'Totale ENPAM versato', val: fmtEur(ced.enpam.totale_con_asst), vc: '',
+          sub: `Medico ${fmtEur(ced.enpam.deducibile)} + stima ASST 9,375% ${fmtEur(ced.enpam.stima_asst_9375)}` },
+      ];
+
+      const c = getColors();
+      const t = ced.totali;
+      const donutItems = [
+        { label: 'Netto cedolini', val: t.netto, color: c.netto },
+        { label: 'IRPEF trattenuta', val: t.irpef, color: c.irpef },
+        { label: 'Galeno (Studio)', val: t.galeno, color: c.galeno },
+        { label: 'ENPAM (15,625%)', val: t.enpam, color: c.enpam },
+        { label: 'FIMMG + Bollo', val: t.fimmg_bollo, color: c.fimmg },
+      ];
+
+      const rowsHtml = ced.righe.map(r => `
+        <tr class="${r.is_extra ? 'row-extra' : ''}">
+          <td>${r.mese}</td>
+          <td class="num">${fmtEur(r.lordo)}</td>
+          <td class="num">${fmtEur(r.galeno)}</td>
+          <td class="num">${fmtEur(r.competenze)}</td>
+          <td class="num">${fmtEur(r.enpam)}</td>
+          <td class="num">${fmtEur(r.irpef)}</td>
+          <td class="num">${fmtEur(r.fimmg)}</td>
+          <td class="num">${fmtEur(r.bollo)}</td>
+          <td class="num c-pos" style="font-weight:700;">${fmtEur(r.netto)}</td>
+          <td class="center">${r.quadratura_ok ? `<span class="badge-ok" title="${r.nota}">✓ OK</span>` : `<span class="badge-warn">${r.nota}</span>`}</td>
+        </tr>`).join('');
+
+      box.innerHTML = `
+        <div class="kpi-grid cols-5">${kpis.map(k => `
+          <article class="kpi-card ${k.cls}">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-value sm-lg num ${k.vc}">${k.val}</div>
+            <div class="kpi-sub num">${k.sub}</div>
+          </article>`).join('')}
+        </div>
+
+        <div class="charts-grid split-2">
+          <div class="panel span-full">
+            <div class="panel-head">
+              <h2 class="panel-title">Andamento mensile: scomposizione del Lordo</h2>
+              <span class="panel-sub">Netto · ENPAM · IRPEF · Galeno · FIMMG/Bollo</span>
+            </div>
+            <div class="chart-wrap tall"><canvas id="chart-monthly"></canvas></div>
+            <div class="legend-row">${[
+              ['Netto', c.netto], ['ENPAM', c.enpam], ['IRPEF', c.irpef], ['Galeno', c.galeno], ['FIMMG/Bollo', c.fimmg]
+            ].map(([l, col]) => `<span class="legend-item"><span class="legend-dot" style="background:${col}"></span>${l}</span>`).join('')}</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Ripartizione Lordo totale annuo</h2>
+              <span class="panel-sub">Lordo cedolini: ${fmtEur(t.lordo)}</span>
+            </div>
+            <div class="donut-layout">
+              <div class="donut-canvas-box"><canvas id="chart-donut"></canvas></div>
+              <div class="donut-list">${donutItems.map(it => {
+                const pct = t.lordo > 0 ? (it.val / t.lordo) * 100 : 0;
+                return `<div class="donut-stat">
+                  <div class="donut-stat-left"><span class="legend-dot" style="background:${it.color}"></span><span>${it.label}</span></div>
+                  <div class="donut-stat-right num">${fmtEur(it.val)}<span class="donut-pct">(${fmtPct(pct)})</span></div>
+                </div>`;
+              }).join('')}</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Confronto CPB vs Regime Ordinario</h2>
+              <span class="panel-sub">Risparmio CPB: ${fmtEur(sc.risparmio_cpb)} (−${fmtPct(sc.risparmio_cpb_pct)} tasse)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chart-cpb"></canvas></div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-dot" style="background:${c.netto}"></span>CPB 2026–2027</span>
+              <span class="legend-item"><span class="legend-dot" style="background:${c.danger}"></span>Regime Ordinario</span>
+            </div>
+          </div>
+        </div>
+
+        <details class="fiscal-box">
+          <summary><span>Dettaglio calcolo fiscale (CPB vs Regime Ordinario &amp; anti-doppio conteggio)</span><span style="font-size:0.78rem;color:var(--muted);">Espandi ▾</span></summary>
+          <div class="fiscal-grid">
+            <div class="f-card">
+              <h3>Concordato Preventivo Biennale (CPB)</h3>
+              <div class="f-row"><span>Base reddito concordata</span><span class="num">${fmtEur(sc.cpb.base)}</span></div>
+              <div class="f-row"><span>ENPAM deducibile (cedolini + Quota A)</span><span class="num">−${fmtEur(ced.enpam.deducibile)}</span></div>
+              <div class="f-row"><span>Imponibile netto IRPEF</span><span class="num">${fmtEur(sc.cpb.imponibile_netto)}</span></div>
+              <div class="f-row"><span>IRPEF scaglioni</span><span class="num">${fmtEur(sc.cpb.irpef_lorda)}</span></div>
+              <div class="f-row"><span>Add. Regionale Lombardia</span><span class="num">${fmtEur(sc.cpb.add_regionale)}</span></div>
+              <div class="f-row"><span>Add. Comunale Milano (0,80%)</span><span class="num">${fmtEur(sc.cpb.add_comunale)}</span></div>
+              <div class="f-row"><span>Flat tax CPB</span><span class="num">${fmtEur(sc.cpb.flat_tax)}</span></div>
+              <div class="f-row"><span>Detrazioni fiscali applicate</span><span class="num">−${fmtEur(sc.detrazioni)}</span></div>
+              <div class="f-row strong"><span>Imposte nette CPB</span><span class="num">${fmtEur(sc.cpb.tasse_nette)}</span></div>
+              <div class="f-row strong"><span>Netto reale finale</span><span class="num c-pos">${fmtEur(sc.cpb.netto_reale)}</span></div>
+            </div>
+            <div class="f-card">
+              <h3>Regime Ordinario (confronto reale)</h3>
+              <div class="f-row"><span>Totale competenze cedolini</span><span class="num">${fmtEur(t.competenze)}</span></div>
+              <div class="f-row"><span>Fatture emesse (imponibile no IVA)</span><span class="num">+${fmtEur(ced.fatture.imponibile)}</span></div>
+              <div class="f-row"><span>Spese deducibili extra (no Galeno/Quota A)</span><span class="num">−${fmtEur(ced.spese.deducibili_ordinario)}</span></div>
+              <div class="f-row"><span>ENPAM deducibile (cedolini + Quota A)</span><span class="num">−${fmtEur(ced.enpam.deducibile)}</span></div>
+              <div class="f-row"><span>Imponibile netto IRPEF</span><span class="num">${fmtEur(sc.ordinario.imponibile_netto)}</span></div>
+              <div class="f-row"><span>IRPEF scaglioni</span><span class="num">${fmtEur(sc.ordinario.irpef_lorda)}</span></div>
+              <div class="f-row"><span>Add. Regionale Lombardia</span><span class="num">${fmtEur(sc.ordinario.add_regionale)}</span></div>
+              <div class="f-row"><span>Add. Comunale Milano (0,80%)</span><span class="num">${fmtEur(sc.ordinario.add_comunale)}</span></div>
+              <div class="f-row"><span>Detrazioni fiscali applicate</span><span class="num">−${fmtEur(sc.detrazioni)}</span></div>
+              <div class="f-row strong"><span>Imposte nette Ordinario</span><span class="num">${fmtEur(sc.ordinario.tasse_nette)}</span></div>
+              <div class="f-row strong"><span>Netto reale finale</span><span class="num">${fmtEur(sc.ordinario.netto_reale)}</span></div>
+            </div>
+          </div>
+          <p class="fiscal-note"><strong>Anti-doppio conteggio:</strong> Galeno (${fmtEur(t.galeno)}) è già sottratto prima di <em>Totale competenze</em>. Spese varie di cassa: <strong>${fmtEur(ced.spese.varie_cassa)}</strong>. Stima ENPAM ASST 9,375% (${fmtEur(ced.enpam.stima_asst_9375)}) rilevante solo a fini pensionistici.</p>
+        </details>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Tabella riepilogativa cedolini</h2>
+            <span class="panel-sub">Scorri orizzontalmente su smartphone</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Mese</th><th>Lordo</th><th>Galeno</th><th>Competenze</th>
+                <th>ENPAM</th><th>IRPEF</th><th>FIMMG</th><th>Bollo</th><th>Netto</th><th class="center">Quadratura</th>
+              </tr></thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot><tr>
+                <td>Totale (${ced.num_record})</td>
+                <td class="num">${fmtEur(t.lordo)}</td>
+                <td class="num">${fmtEur(t.galeno)}</td>
+                <td class="num">${fmtEur(t.competenze)}</td>
+                <td class="num">${fmtEur(t.enpam)}</td>
+                <td class="num">${fmtEur(t.irpef)}</td>
+                <td class="num">${fmtEur(t.fimmg)}</td>
+                <td class="num">${fmtEur(t.bollo)}</td>
+                <td class="num c-pos">${fmtEur(t.netto)}</td>
+                <td class="center"><span class="badge-ok">✓ ${ced.quadrature_ok}/${ced.num_record}</span></td>
+              </tr></tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMovimentiTab(mov) {
+      const box = document.getElementById('tab-movimenti');
+      const ui = getUi();
+      if (!mov) {
+        box.innerHTML = `<div class="empty-state">Nessun file <code>${ui.unificataPrefix}${currentYear}.xlsx</code> trovato in <code>${currentYear}/</code>.</div>`;
+        return;
+      }
+      const t = mov.totali;
+      const c = getColors();
+      const scon = mov.sconosciuti || { count: 0, importo: 0, importo_signed: 0, pct: 0 };
+      const sconBadge = scon.count > 0
+        ? `<span class="badge-warn" title="Filtra 'Sconosciuti' nel foglio Tutti i Movimenti">⚠ Sconosciuti: ${fmtEur(scon.importo)} (${fmtPct(scon.pct)} · ${scon.count} mov.)</span>`
+        : `<span class="badge-ok">✓ 0 Sconosciuti</span>`;
+      const kpis = [
+        { cls: 'hero', label: 'Entrate Reali Totali', val: fmtEur(t.entrate), vc: 'c-pos',
+          sub: 'Stipendi, libera prof., interessi, affitto e quote condivise' },
+        { cls: 'danger', label: 'Uscite Reali Totali', val: fmtEur(t.uscite), vc: 'c-neg',
+          sub: `Escl. giroconti/invest. · Sconosciuti: ${fmtEur(scon.importo)} (${fmtPct(scon.pct)})` },
+        { cls: 'accent', label: 'Risparmio Operativo Netto', val: fmtEur(t.risparmio), vc: t.risparmio >= 0 ? 'c-acc' : 'c-neg',
+          sub: 'Entrate Reali − Uscite Reali (prima degli investimenti)' },
+        { cls: 'violet', label: `Versamenti ${ui.invName}`, val: fmtEur(t.trade_republic), vc: 'c-vio',
+          sub: 'Bonifici verso investimenti / risparmio' },
+        { cls: '', label: 'Flusso di Cassa Netto', val: fmtEur(t.flusso_netto), vc: t.flusso_netto >= 0 ? 'c-pos' : '',
+          sub: `Variazione liquidità sui 3 conti (${mov.num_movimenti} mov.)` },
+      ];
+
+      const rowsHtml = mov.mensile.map(r => `
+        <tr>
+          <td>${r.mese}</td>
+          <td class="num c-pos">${fmtEur(r.entrate)}</td>
+          <td class="num c-neg">${fmtEur(r.uscite)}</td>
+          <td class="num" style="font-weight:700;color:${r.risparmio >= 0 ? 'var(--accent)' : 'var(--danger)'};">${fmtEur(r.risparmio)}</td>
+          <td class="num c-vio">${r.trade_republic !== 0 ? fmtEur(r.trade_republic) : '—'}</td>
+        </tr>`).join('');
+
+      box.innerHTML = `
+        <div class="kpi-grid cols-5">${kpis.map(k => `
+          <article class="kpi-card ${k.cls}">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-value sm-lg num ${k.vc}">${k.val}</div>
+            <div class="kpi-sub num">${k.sub}</div>
+          </article>`).join('')}
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Entrate vs Uscite Reali e Risparmio Netto</h2>
+              <span class="panel-sub">Andamento mensile (${currentYear})</span>
+            </div>
+            <div class="chart-wrap tall"><canvas id="chart-mov-monthly"></canvas></div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-dot" style="background:${c.netto}"></span>Entrate Reali</span>
+              <span class="legend-item"><span class="legend-dot" style="background:${c.danger}"></span>Uscite Reali</span>
+              <span class="legend-item"><span class="legend-dot" style="background:${c.accent};border-radius:999px;"></span>Risparmio Netto</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Ripartizione Uscite Reali per categoria</h2>
+                <span class="panel-sub">Totale uscite: ${fmtEur(t.uscite_abs)}</span>
+              </div>
+              ${sconBadge}
+            </div>
+            <div class="chart-wrap cats"><canvas id="chart-mov-cats"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Riepilogo mensile flussi bancari</h2>
+            <span class="panel-sub">Quadratura ${ui.bankTransfer}: ${mov.quadratura_bbva_isp.ok ? '✓ OK' : '⚠ verifica'} (${mov.quadratura_bbva_isp.n_out}/${mov.quadratura_bbva_isp.n_in})</span>
+          </div>
+          <div class="table-wrap">
+            <table class="compact">
+              <thead><tr>
+                <th>Mese</th><th>Entrate</th><th>Uscite</th><th>Risparmio Netto</th><th>${ui.invName}</th>
+              </tr></thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot><tr>
+                <td>TOTALE</td>
+                <td class="num c-pos">${fmtEur(t.entrate)}</td>
+                <td class="num c-neg">${fmtEur(t.uscite)}</td>
+                <td class="num c-acc">${fmtEur(t.risparmio)}</td>
+                <td class="num c-vio">${fmtEur(t.trade_republic)}</td>
+              </tr></tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildRevolutTab(mov) {
+      const box = document.getElementById('tab-revolut');
+      const ui = getUi();
+      if (!mov) {
+        box.innerHTML = `<div class="empty-state">Nessun dato ${ui.revName} trovato per il ${currentYear}.</div>`;
+        return;
+      }
+      const rev = mov.revolut;
+      const c = getColors();
+      const diff = rev.tot_diff;
+      const totP1 = rev[ui.kTotP1] ?? 0;
+      const totP2 = rev[ui.kTotP2] ?? 0;
+      const chiPiu = diff > 0 ? `${ui.p1} ha versato di più` : (diff < 0 ? `${ui.p2} ha versato di più` : 'Versamenti in perfetta parità');
+
+      const rowsHtml = rev.righe.map(r => `
+        <tr>
+          <td>${r.mese}</td>
+          <td class="num c-acc">${fmtEur(r[ui.kP1] ?? 0)}</td>
+          <td class="num c-prt">${fmtEur(r[ui.kP2] ?? 0)}</td>
+          <td class="num" style="font-weight:700;color:${r.diff > 0 ? 'var(--accent)' : (r.diff < 0 ? 'var(--series-partner)' : 'var(--muted)')};">${r.diff > 0 ? '+' : ''}${fmtEur(r.diff)}</td>
+        </tr>`).join('');
+
+      box.innerHTML = `
+        <div class="kpi-grid cols-3">
+          <article class="kpi-card accent">
+            <div class="kpi-label">Versato netto ${ui.p1}</div>
+            <div class="kpi-value num c-acc">${fmtEur(totP1)}</div>
+            <div class="kpi-sub">${ui.p1Src}</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Versato netto ${ui.p2}</div>
+            <div class="kpi-value num c-prt">${fmtEur(totP2)}</div>
+            <div class="kpi-sub">${ui.p2Src}</div>
+          </article>
+          <article class="kpi-card hero">
+            <div class="kpi-label">Differenza netta (${ui.p1[0]} − ${ui.p2[0]})</div>
+            <div class="kpi-value num c-pos">${diff > 0 ? '+' : ''}${fmtEur(diff)}</div>
+            <div class="kpi-sub">${chiPiu}</div>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Versamenti mensili: ${ui.p1} vs ${ui.p2}</h2>
+            <span class="panel-sub">Confronto netto mese per mese (${currentYear})</span>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chart-revolut"></canvas></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:${c.accent}"></span>${ui.p1} (€)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:${c.partner}"></span>${ui.p2} (€)</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Tabella mensile ${ui.revName}</h2>
+            <span class="panel-sub">Al netto delle operazioni annullate</span>
+          </div>
+          <div class="table-wrap">
+            <table class="compact">
+              <thead><tr>
+                <th>Mese</th><th>${ui.p1} Netto</th><th>${ui.p2} Netto</th><th>Differenza (${ui.p1[0]} − ${ui.p2[0]})</th>
+              </tr></thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot><tr>
+                <td>TOTALE</td>
+                <td class="num c-acc">${fmtEur(totP1)}</td>
+                <td class="num c-prt">${fmtEur(totP2)}</td>
+                <td class="num c-pos">${diff > 0 ? '+' : ''}${fmtEur(diff)}</td>
+              </tr></tfoot>
+            </table>
+          </div>
+          <p class="fiscal-note">${ui.revNote}</p>
+        </div>
+      `;
+    }
+
+    // ------------------------------------------------------------------
+    // Grafici (Chart.js + fallback nativo HTML5 Canvas interattivo)
+    // ------------------------------------------------------------------
+
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(ch => { try { ch.destroy(); } catch (_) {} });
+      chartInstances = {};
+      nativeHitRegions = {};
+    }
+
+    function renderActiveCharts() {
+      if (!DATA) return;
+      destroyCharts();
+      const yr = DATA.anni[currentYear];
+      const useChart = typeof Chart !== 'undefined';
+
+      if (currentTab === 'cedolini' && yr.cedolini) {
+        const sc = yr.cedolini.scenari[currentScenario];
+        if (useChart) renderCedoliniChartJS(yr.cedolini, sc);
+        else renderCedoliniNative(yr.cedolini, sc);
+      } else if (currentTab === 'movimenti' && yr.movimenti) {
+        if (useChart) renderMovimentiChartJS(yr.movimenti);
+        else renderMovimentiNative(yr.movimenti);
+      } else if (currentTab === 'revolut' && yr.movimenti) {
+        if (useChart) renderRevolutChartJS(yr.movimenti.revolut);
+        else renderRevolutNative(yr.movimenti.revolut);
+      }
+    }
+
+    function renderCedoliniChartJS(ced, sc) {
+      const c = getColors();
+      const elM = document.getElementById('chart-monthly');
+      if (!elM) return;
+      const t = ced.totali;
+      const donutItems = [
+        { label: 'Netto cedolini', val: t.netto, color: c.netto },
+        { label: 'IRPEF trattenuta', val: t.irpef, color: c.irpef },
+        { label: 'Galeno (Studio)', val: t.galeno, color: c.galeno },
+        { label: 'ENPAM (15,625%)', val: t.enpam, color: c.enpam },
+        { label: 'FIMMG + Bollo', val: t.fimmg_bollo, color: c.fimmg },
+      ];
+      chartInstances.monthly = new Chart(elM, {
+        type: 'bar',
+        data: {
+          labels: ced.righe.map(r => fmtMeseShort(r.mese)),
+          datasets: [
+            { label: 'Netto', data: ced.righe.map(r => r.netto), backgroundColor: c.netto, borderRadius: 2 },
+            { label: 'ENPAM', data: ced.righe.map(r => r.enpam), backgroundColor: c.enpam },
+            { label: 'IRPEF', data: ced.righe.map(r => r.irpef), backgroundColor: c.irpef },
+            { label: 'Galeno', data: ced.righe.map(r => r.galeno), backgroundColor: c.galeno },
+            { label: 'FIMMG/Bollo', data: ced.righe.map(r => r.fimmg_bollo), backgroundColor: c.fimmg },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              title: (items) => ced.righe[items[0].dataIndex].mese,
+              label: (ctx) => `${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}`,
+              footer: (items) => `Lordo totale: ${fmtEur(ced.righe[items[0].dataIndex].lordo)}`,
+            }},
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: c.muted, font: { size: 11 } } },
+            y: { stacked: true, grid: { color: c.border }, ticks: { color: c.muted, callback: fmtEurCompact } },
+          },
+        },
+      });
+
+      chartInstances.donut = new Chart(document.getElementById('chart-donut'), {
+        type: 'doughnut',
+        data: {
+          labels: donutItems.map(i => i.label),
+          datasets: [{ data: donutItems.map(i => i.val), backgroundColor: donutItems.map(i => i.color), borderColor: c.card, borderWidth: 2 }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              label: (ctx) => `${ctx.label}: ${fmtEur(ctx.parsed)} (${fmtPct(t.lordo > 0 ? ctx.parsed / t.lordo * 100 : 0)})`,
+            }},
+          },
+        },
+      });
+
+      chartInstances.cpb = new Chart(document.getElementById('chart-cpb'), {
+        type: 'bar',
+        data: {
+          labels: ['Tasse totali nette', 'Netto reale finale'],
+          datasets: [
+            { label: 'CPB 2026–2027', data: [sc.cpb.tasse_nette, sc.cpb.netto_reale], backgroundColor: c.netto, borderRadius: 6 },
+            { label: 'Regime Ordinario', data: [sc.ordinario.tasse_nette, sc.ordinario.netto_reale], backgroundColor: c.danger, borderRadius: 6 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}` } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: c.text, font: { weight: '600', size: 12 } } },
+            y: { grid: { color: c.border }, ticks: { color: c.muted, callback: fmtEurCompact } },
+          },
+        },
+      });
+    }
+
+    function renderMovimentiChartJS(mov) {
+      const c = getColors();
+      const elM = document.getElementById('chart-mov-monthly');
+      if (!elM) return;
+
+      chartInstances.movMonthly = new Chart(elM, {
+        data: {
+          labels: mov.mensile.map(r => fmtMeseShort(r.mese)),
+          datasets: [
+            { type: 'bar', label: 'Entrate Reali', data: mov.mensile.map(r => r.entrate), backgroundColor: c.netto, borderRadius: 4, order: 2 },
+            { type: 'bar', label: 'Uscite Reali', data: mov.mensile.map(r => r.uscite_abs), backgroundColor: c.danger, borderRadius: 4, order: 2 },
+            { type: 'line', label: 'Risparmio Netto', data: mov.mensile.map(r => r.risparmio),
+              borderColor: c.accent, backgroundColor: c.accent, borderWidth: 2.5, pointRadius: 4, tension: 0.25, order: 1 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              title: (items) => mov.mensile[items[0].dataIndex].mese,
+              label: (ctx) => `${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}`,
+            }},
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: c.muted, font: { size: 11 } } },
+            y: { grid: { color: c.border }, ticks: { color: c.muted, callback: fmtEurCompact } },
+          },
+        },
+      });
+
+      const cats = mov.categorie_uscite;
+      chartInstances.movCats = new Chart(document.getElementById('chart-mov-cats'), {
+        type: 'bar',
+        data: {
+          labels: cats.map(x => x.categoria.length > 28 ? x.categoria.slice(0, 26) + '…' : x.categoria),
+          datasets: [{
+            label: 'Uscite',
+            data: cats.map(x => x.importo),
+            backgroundColor: cats.map((x, i) => x.categoria.toLowerCase() === 'sconosciuti' ? c.warning : (i === 0 ? c.danger : (i < 3 ? c.irpef : (i < 6 ? c.galeno : c.enpam)))),
+            borderRadius: 5,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              title: (items) => cats[items[0].dataIndex].categoria,
+              label: (ctx) => `${fmtEur(ctx.parsed.x)} (${fmtPct(cats[ctx.dataIndex].pct)})`,
+            }},
+          },
+          scales: {
+            x: { grid: { color: c.border }, ticks: { color: c.muted, callback: fmtEurCompact } },
+            y: { grid: { display: false }, ticks: { color: c.text, font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function renderRevolutChartJS(rev) {
+      const c = getColors();
+      const ui = getUi();
+      const elR = document.getElementById('chart-revolut');
+      if (!elR) return;
+
+      chartInstances.revolut = new Chart(elR, {
+        type: 'bar',
+        data: {
+          labels: rev.righe.map(r => fmtMeseShort(r.mese)),
+          datasets: [
+            { label: ui.p1, data: rev.righe.map(r => r[ui.kP1] ?? 0), backgroundColor: c.accent, borderRadius: 4 },
+            { label: ui.p2, data: rev.righe.map(r => r[ui.kP2] ?? 0), backgroundColor: c.partner, borderRadius: 4 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              title: (items) => rev.righe[items[0].dataIndex].mese,
+              label: (ctx) => `${ctx.dataset.label}: ${fmtEur(ctx.parsed.y)}`,
+              footer: (items) => `Diff. (${ui.p1[0]} − ${ui.p2[0]}): ${fmtEur(rev.righe[items[0].dataIndex].diff)}`,
+            }},
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: c.muted, font: { size: 11 } } },
+            y: { grid: { color: c.border }, ticks: { color: c.muted, callback: fmtEurCompact } },
+          },
+        },
+      });
+    }
+
+    // --- Fallback nativo HTML5 Canvas ---
+
+    function prepCanvas(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(200, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { canvas, ctx, w, h };
+    }
+
+    function bindTooltip(canvas, id) {
+      if (canvas.dataset.bound) return;
+      canvas.dataset.bound = '1';
+      const tip = document.getElementById('native-tooltip');
+      const show = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        const x = pt.clientX - rect.left, y = pt.clientY - rect.top;
+        const hit = (nativeHitRegions[id] || []).find(r => r.hit(x, y));
+        if (!hit) { tip.style.display = 'none'; return; }
+        tip.innerHTML = hit.html;
+        tip.style.display = 'block';
+        tip.style.left = Math.min(window.innerWidth - 280, Math.max(8, pt.clientX + 12)) + 'px';
+        tip.style.top = Math.max(8, pt.clientY - 14) + 'px';
+      };
+      canvas.addEventListener('mousemove', show);
+      canvas.addEventListener('touchstart', show, { passive: true });
+      canvas.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    }
+
+    function drawYGrid(ctx, w, h, pad, minV, maxV, c) {
+      const ph = h - pad.t - pad.b;
+      ctx.font = '11px system-ui, sans-serif';
+      for (let i = 0; i <= 4; i++) {
+        const val = minV + ((maxV - minV) * i) / 4;
+        const y = pad.t + ph - (ph * i) / 4;
+        ctx.strokeStyle = c.border;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.textAlign = 'right';
+        ctx.fillText(fmtEurCompact(val), pad.l - 6, y + 4);
+      }
+      return (v) => pad.t + ph - ((v - minV) / (maxV - minV || 1)) * ph;
+    }
+
+    function renderCedoliniNative(ced, sc) {
+      const c = getColors();
+      const m = prepCanvas('chart-monthly');
+      if (m) {
+        const pad = { t: 14, r: 10, b: 28, l: 46 };
+        const maxL = Math.max(1000, ...ced.righe.map(r => r.lordo)) * 1.08;
+        const yOf = drawYGrid(m.ctx, m.w, m.h, pad, 0, maxL, c);
+        const step = (m.w - pad.l - pad.r) / ced.righe.length;
+        const bw = Math.max(10, Math.min(34, step * 0.68));
+        nativeHitRegions.monthly = [];
+        ced.righe.forEach((r, i) => {
+          const cx = pad.l + step * i + step / 2;
+          let acc = 0;
+          [['Netto', r.netto, c.netto], ['ENPAM', r.enpam, c.enpam], ['IRPEF', r.irpef, c.irpef],
+           ['Galeno', r.galeno, c.galeno], ['FIMMG/Bollo', r.fimmg_bollo, c.fimmg]].forEach(([, val, col]) => {
+            const y0 = yOf(acc), y1 = yOf(acc + val);
+            m.ctx.fillStyle = col; m.ctx.fillRect(cx - bw / 2, y1, bw, y0 - y1); acc += val;
+          });
+          m.ctx.fillStyle = c.muted; m.ctx.textAlign = 'center';
+          m.ctx.fillText(fmtMeseShort(r.mese), cx, m.h - 10);
+          nativeHitRegions.monthly.push({
+            hit: (px) => px >= cx - step / 2 && px <= cx + step / 2,
+            html: `<strong>${r.mese}</strong><br>Netto: ${fmtEur(r.netto)}<br>ENPAM: ${fmtEur(r.enpam)}<br>IRPEF: ${fmtEur(r.irpef)}<br>Galeno: ${fmtEur(r.galeno)}<br>FIMMG/Bollo: ${fmtEur(r.fimmg_bollo)}<br><strong>Lordo: ${fmtEur(r.lordo)}</strong>`,
+          });
+        });
+        bindTooltip(m.canvas, 'monthly');
+      }
+
+      const d = prepCanvas('chart-donut');
+      if (d) {
+        const t = ced.totali;
+        const items = [
+          { label: 'Netto cedolini', val: t.netto, color: c.netto },
+          { label: 'IRPEF trattenuta', val: t.irpef, color: c.irpef },
+          { label: 'Galeno (Studio)', val: t.galeno, color: c.galeno },
+          { label: 'ENPAM (15,625%)', val: t.enpam, color: c.enpam },
+          { label: 'FIMMG + Bollo', val: t.fimmg_bollo, color: c.fimmg },
+        ];
+        const cx = d.w / 2, cy = d.h / 2, ro = Math.min(d.w, d.h) * 0.42, ri = ro * 0.6;
+        let a0 = -Math.PI / 2; nativeHitRegions.donut = [];
+        items.forEach(it => {
+          const a1 = a0 + (it.val / (t.lordo || 1)) * Math.PI * 2;
+          d.ctx.beginPath(); d.ctx.arc(cx, cy, ro, a0, a1); d.ctx.arc(cx, cy, ri, a1, a0, true); d.ctx.closePath();
+          d.ctx.fillStyle = it.color; d.ctx.fill(); d.ctx.strokeStyle = c.card; d.ctx.lineWidth = 2; d.ctx.stroke();
+          const s0 = a0, e0 = a1;
+          nativeHitRegions.donut.push({
+            hit: (px, py) => {
+              const dist = Math.hypot(px - cx, py - cy);
+              if (dist < ri || dist > ro) return false;
+              let a = Math.atan2(py - cy, px - cx); if (a < -Math.PI / 2) a += Math.PI * 2;
+              return a >= s0 && a <= e0;
+            },
+            html: `<strong>${it.label}</strong><br>${fmtEur(it.val)} (${fmtPct(it.val / (t.lordo || 1) * 100)})`,
+          });
+          a0 = a1;
+        });
+        d.ctx.fillStyle = c.text; d.ctx.textAlign = 'center'; d.ctx.font = 'bold 13px system-ui';
+        d.ctx.fillText(fmtEurCompact(t.lordo) + ' €', cx, cy + 2);
+        d.ctx.fillStyle = c.muted; d.ctx.font = '11px system-ui'; d.ctx.fillText('Lordo', cx, cy + 17);
+        bindTooltip(d.canvas, 'donut');
+      }
+
+      const b = prepCanvas('chart-cpb');
+      if (b) {
+        const pad = { t: 20, r: 12, b: 30, l: 48 };
+        const maxV = Math.max(sc.cpb.netto_reale, sc.ordinario.netto_reale, sc.ordinario.tasse_nette, 1000) * 1.12;
+        const yOf = drawYGrid(b.ctx, b.w, b.h, pad, 0, maxV, c);
+        const yBase = yOf(0);
+        const gs = [
+          { label: 'Tasse totali nette', cpb: sc.cpb.tasse_nette, ord: sc.ordinario.tasse_nette },
+          { label: 'Netto reale finale', cpb: sc.cpb.netto_reale, ord: sc.ordinario.netto_reale },
+        ];
+        const gw = (b.w - pad.l - pad.r) / gs.length, sw = Math.min(48, gw * 0.30);
+        nativeHitRegions.cpb = [];
+        gs.forEach((g, i) => {
+          const gx = pad.l + gw * i + gw / 2;
+          const y1 = yOf(g.cpb), y2 = yOf(g.ord);
+          b.ctx.fillStyle = c.netto; b.ctx.fillRect(gx - sw - 4, y1, sw, yBase - y1);
+          b.ctx.fillStyle = c.danger; b.ctx.fillRect(gx + 4, y2, sw, yBase - y2);
+          b.ctx.fillStyle = c.text; b.ctx.textAlign = 'center'; b.ctx.font = 'bold 11px system-ui';
+          b.ctx.fillText(g.label, gx, b.h - 10);
+          b.ctx.fillStyle = c.muted; b.ctx.font = '10px system-ui';
+          b.ctx.fillText(fmtEurCompact(g.cpb), gx - sw / 2 - 4, y1 - 5);
+          b.ctx.fillText(fmtEurCompact(g.ord), gx + sw / 2 + 4, y2 - 5);
+          nativeHitRegions.cpb.push({
+            hit: (px) => px >= gx - sw - 8 && px <= gx + sw + 8,
+            html: `<strong>${g.label}</strong><br>CPB: ${fmtEur(g.cpb)}<br>Ordinario: ${fmtEur(g.ord)}`,
+          });
+        });
+        bindTooltip(b.canvas, 'cpb');
+      }
+    }
+
+    function renderMovimentiNative(mov) {
+      const c = getColors();
+      const m = prepCanvas('chart-mov-monthly');
+      if (m) {
+        const pad = { t: 16, r: 10, b: 28, l: 46 };
+        const vals = mov.mensile.flatMap(r => [r.entrate, r.uscite_abs, r.risparmio, 0]);
+        const minV = Math.min(...vals) * 1.1;
+        const maxV = Math.max(1000, ...vals) * 1.1;
+        const yOf = drawYGrid(m.ctx, m.w, m.h, pad, minV, maxV, c);
+        const y0 = yOf(0);
+        const step = (m.w - pad.l - pad.r) / mov.mensile.length;
+        const bw = Math.max(6, Math.min(18, step * 0.34));
+        nativeHitRegions.movMonthly = [];
+        const linePts = [];
+        mov.mensile.forEach((r, i) => {
+          const cx = pad.l + step * i + step / 2;
+          const ye = yOf(r.entrate), yu = yOf(r.uscite_abs);
+          m.ctx.fillStyle = c.netto; m.ctx.fillRect(cx - bw - 1, ye, bw, y0 - ye);
+          m.ctx.fillStyle = c.danger; m.ctx.fillRect(cx + 1, yu, bw, y0 - yu);
+          linePts.push([cx, yOf(r.risparmio)]);
+          m.ctx.fillStyle = c.muted; m.ctx.textAlign = 'center';
+          m.ctx.fillText(fmtMeseShort(r.mese), cx, m.h - 10);
+          nativeHitRegions.movMonthly.push({
+            hit: (px) => px >= cx - step / 2 && px <= cx + step / 2,
+            html: `<strong>${r.mese}</strong><br>Entrate: ${fmtEur(r.entrate)}<br>Uscite: ${fmtEur(r.uscite)}<br><strong>Risparmio: ${fmtEur(r.risparmio)}</strong>`,
+          });
+        });
+        m.ctx.strokeStyle = c.accent; m.ctx.lineWidth = 2.5;
+        m.ctx.beginPath(); linePts.forEach(([x, y], i) => i === 0 ? m.ctx.moveTo(x, y) : m.ctx.lineTo(x, y)); m.ctx.stroke();
+        linePts.forEach(([x, y]) => { m.ctx.fillStyle = c.accent; m.ctx.beginPath(); m.ctx.arc(x, y, 3.5, 0, Math.PI * 2); m.ctx.fill(); });
+        bindTooltip(m.canvas, 'movMonthly');
+      }
+
+      const ct = prepCanvas('chart-mov-cats');
+      if (ct) {
+        const cats = mov.categorie_uscite;
+        const pad = { t: 8, r: 58, b: 12, l: Math.min(165, Math.floor(ct.w * 0.43)) };
+        const maxV = Math.max(100, ...cats.map(x => x.importo));
+        const pw = ct.w - pad.l - pad.r;
+        const rowH = (ct.h - pad.t - pad.b) / Math.max(1, cats.length);
+        const bh = Math.max(10, rowH * 0.62);
+        nativeHitRegions.movCats = [];
+        ct.ctx.font = '11px system-ui, sans-serif';
+        cats.forEach((x, i) => {
+          const y = pad.t + i * rowH + (rowH - bh) / 2;
+          const bw = (x.importo / maxV) * pw;
+          ct.ctx.fillStyle = x.categoria.toLowerCase() === 'sconosciuti' ? c.warning : (i === 0 ? c.danger : (i < 3 ? c.irpef : (i < 6 ? c.galeno : c.enpam)));
+          ct.ctx.fillRect(pad.l, y, bw, bh);
+          ct.ctx.fillStyle = c.text; ct.ctx.textAlign = 'right';
+          const lbl = x.categoria.length > 22 ? x.categoria.slice(0, 20) + '…' : x.categoria;
+          ct.ctx.fillText(lbl, pad.l - 6, y + bh * 0.72);
+          ct.ctx.fillStyle = c.muted; ct.ctx.textAlign = 'left';
+          ct.ctx.fillText(fmtPct(x.pct), pad.l + bw + 5, y + bh * 0.72);
+          nativeHitRegions.movCats.push({
+            hit: (_, py) => py >= pad.t + i * rowH && py <= pad.t + (i + 1) * rowH,
+            html: `<strong>${x.categoria}</strong><br>${fmtEur(x.importo)} (${fmtPct(x.pct)})`,
+          });
+        });
+        bindTooltip(ct.canvas, 'movCats');
+      }
+    }
+
+    function renderRevolutNative(rev) {
+      const c = getColors();
+      const ui = getUi();
+      const cv = prepCanvas('chart-revolut');
+      if (!cv) return;
+      const pad = { t: 16, r: 10, b: 28, l: 46 };
+      const maxV = Math.max(100, ...rev.righe.flatMap(r => [r[ui.kP1] ?? 0, r[ui.kP2] ?? 0])) * 1.15;
+      const yOf = drawYGrid(cv.ctx, cv.w, cv.h, pad, 0, maxV, c);
+      const y0 = yOf(0);
+      const step = (cv.w - pad.l - pad.r) / rev.righe.length;
+      const bw = Math.max(6, Math.min(20, step * 0.36));
+      nativeHitRegions.revolut = [];
+      rev.righe.forEach((r, i) => {
+        const v1 = r[ui.kP1] ?? 0, v2 = r[ui.kP2] ?? 0;
+        const cx = pad.l + step * i + step / 2;
+        const yf = yOf(v1), yg = yOf(v2);
+        cv.ctx.fillStyle = c.accent; cv.ctx.fillRect(cx - bw - 1, yf, bw, y0 - yf);
+        cv.ctx.fillStyle = c.partner; cv.ctx.fillRect(cx + 1, yg, bw, y0 - yg);
+        cv.ctx.fillStyle = c.muted; cv.ctx.textAlign = 'center';
+        cv.ctx.fillText(fmtMeseShort(r.mese), cx, cv.h - 10);
+        nativeHitRegions.revolut.push({
+          hit: (px) => px >= cx - step / 2 && px <= cx + step / 2,
+          html: `<strong>${r.mese}</strong><br>${ui.p1}: ${fmtEur(v1)}<br>${ui.p2}: ${fmtEur(v2)}<br><strong>Diff. (${ui.p1[0]} − ${ui.p2[0]}): ${fmtEur(r.diff)}</strong>`,
+        });
+      });
+      bindTooltip(cv.canvas, 'revolut');
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      const yr = DATA.anni[currentYear];
+      setTabLabels(true);
+      document.getElementById('footer-src').textContent = DATA.sorgente;
+      document.getElementById('footer-date').textContent = DATA.generato_il;
+      renderHeaderControls();
+      buildCedoliniTab(yr.cedolini);
+      buildMovimentiTab(yr.movimenti);
+      buildRevolutTab(yr.movimenti);
+      requestAnimationFrame(() => renderActiveCharts());
+    }
+
+    // ------------------------------------------------------------------
+    // Crittografia client-side (PBKDF2-SHA256 + AES-256-GCM) & Lock Screen
+    // ------------------------------------------------------------------
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptBundle(pin) {
+      if (!window.crypto || !window.crypto.subtle) {
+        const err = new Error('Per sbloccare i dati apri l\'app da un link HTTPS sicuro (o localhost).');
+        err.code = 'NO_WEBCRYPTO';
+        throw err;
+      }
+      const enc = new TextEncoder();
+      const salt = b64ToBytes(ENCRYPTED_BUNDLE.salt);
+      const iv = b64ToBytes(ENCRYPTED_BUNDLE.iv);
+      const ct = b64ToBytes(ENCRYPTED_BUNDLE.ct);
+      const keyMat = await window.crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+      const key = await window.crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: ENCRYPTED_BUNDLE.iter, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plain = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    function setPinStatus(msg, cls) {
+      const el = document.getElementById('pin-status');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.className = 'pin-status' + (cls ? ' ' + cls : '');
+    }
+
+    function renderPinDots(state) {
+      const box = document.getElementById('pin-dots');
+      if (!box || !ENCRYPTED_BUNDLE) return;
+      if (!ENCRYPTED_BUNDLE.numeric) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'flex';
+      const n = ENCRYPTED_BUNDLE.pinLen;
+      if (box.children.length !== n) {
+        box.innerHTML = Array.from({ length: n }, () => '<span class="pin-dot"></span>').join('');
+      }
+      Array.from(box.children).forEach((dot, i) => {
+        dot.className = 'pin-dot';
+        if (state === 'ok') dot.classList.add('ok');
+        else if (state === 'error') dot.classList.add('error');
+        else if (i < pinBuffer.length) dot.classList.add('filled');
+      });
+    }
+
+    function setKeypadDisabled(disabled) {
+      document.querySelectorAll('#pin-keypad .pin-key').forEach(b => { b.disabled = disabled; });
+      const inp = document.getElementById('pin-text-input');
+      const btn = document.querySelector('#pin-text-form .pin-text-submit');
+      if (inp) inp.disabled = disabled;
+      if (btn) btn.disabled = disabled;
+    }
+
+    function stopCooldown() {
+      if (cooldownTimer) { clearInterval(cooldownTimer); cooldownTimer = null; }
+      cooldownUntil = 0;
+    }
+
+    function startCooldown(seconds) {
+      stopCooldown();
+      cooldownUntil = Date.now() + seconds * 1000;
+      setKeypadDisabled(true);
+      const tick = () => {
+        const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+        if (left <= 0) {
+          stopCooldown();
+          setKeypadDisabled(false);
+          setPinStatus('');
+          renderPinDots();
+        } else {
+          setPinStatus(`Troppi tentativi. Riprova tra ${left}s`, 'error');
+        }
+      };
+      tick();
+      cooldownTimer = setInterval(tick, 250);
+    }
+
+    function vibrate(pattern) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+    }
+
+    async function submitPin(candidate) {
+      if (unlocking || !ENCRYPTED_BUNDLE) return;
+      if (Date.now() < cooldownUntil) return;
+      if (!candidate) return;
+      unlocking = true;
+      setKeypadDisabled(true);
+      setPinStatus('Sblocco in corso...');
+
+      // Consente al browser di disegnare i pallini e lo stato prima del PBKDF2
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 18)));
+
+      try {
+        const decrypted = await decryptBundle(candidate);
+        failedAttempts = 0;
+        stopCooldown();
+        renderPinDots('ok');
+        setPinStatus('Accesso consentito', 'ok');
+        await new Promise(r => setTimeout(r, 150));
+
+        DATA = decrypted;
+        currentYear = DATA.anno_default;
+        currentScenario = getDefaultScenario(currentYear);
+        pinBuffer = '';
+        const textInp = document.getElementById('pin-text-input');
+        if (textInp) textInp.value = '';
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('app-shell').style.display = 'block';
+        document.getElementById('lock-btn').style.display = 'inline-flex';
+        setKeypadDisabled(false);
+        renderAll();
+      } catch (err) {
+        pinBuffer = '';
+        const textInp = document.getElementById('pin-text-input');
+        if (textInp) textInp.value = '';
+        if (err && err.code === 'NO_WEBCRYPTO') {
+          renderPinDots('error');
+          setPinStatus(err.message, 'error');
+          setKeypadDisabled(false);
+        } else {
+          failedAttempts += 1;
+          vibrate([30, 40, 30]);
+          renderPinDots('error');
+          const box = document.getElementById('pin-dots');
+          if (box) {
+            box.classList.remove('shake');
+            void box.offsetWidth;
+            box.classList.add('shake');
+          }
+          if (failedAttempts >= 3) {
+            const waitSec = COOLDOWN_STEPS[Math.min(failedAttempts - 3, COOLDOWN_STEPS.length - 1)];
+            startCooldown(waitSec);
+          } else {
+            setPinStatus('PIN errato', 'error');
+            setTimeout(() => {
+              if (!DATA && Date.now() >= cooldownUntil) {
+                renderPinDots();
+                setKeypadDisabled(false);
+              }
+            }, 420);
+          }
+        }
+      } finally {
+        unlocking = false;
+      }
+    }
+
+    function handlePinDigit(d) {
+      if (!ENCRYPTED_BUNDLE || !ENCRYPTED_BUNDLE.numeric || unlocking || Date.now() < cooldownUntil) return;
+      if (pinBuffer.length >= ENCRYPTED_BUNDLE.pinLen) return;
+      vibrate(12);
+      pinBuffer += d;
+      setPinStatus('');
+      renderPinDots();
+      if (pinBuffer.length === ENCRYPTED_BUNDLE.pinLen) submitPin(pinBuffer);
+    }
+
+    function handlePinAction(action) {
+      if (!ENCRYPTED_BUNDLE || !ENCRYPTED_BUNDLE.numeric || unlocking || Date.now() < cooldownUntil) return;
+      vibrate(10);
+      if (action === 'clear') pinBuffer = '';
+      else if (action === 'back') pinBuffer = pinBuffer.slice(0, -1);
+      setPinStatus('');
+      renderPinDots();
+    }
+
+    function lockApp() {
+      if (!ENCRYPTED_BUNDLE) return;
+      destroyCharts();
+      DATA = null;
+      hiddenAt = null;
+      pinBuffer = '';
+      ['tab-cedolini', 'tab-movimenti', 'tab-revolut'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('lock-btn').style.display = 'none';
+      document.getElementById('status-badge').style.display = 'none';
+      document.getElementById('detr-toggle').style.display = 'none';
+      document.getElementById('year-select').style.display = 'none';
+      document.getElementById('page-title').textContent = 'Finanze Personali';
+      document.getElementById('page-subtitle').textContent = 'Area riservata';
+      document.getElementById('footer-src').textContent = '';
+      document.getElementById('footer-date').textContent = '';
+      setTabLabels(false);
+      setPinStatus('');
+      setKeypadDisabled(Date.now() < cooldownUntil);
+      renderPinDots();
+      document.getElementById('lock-screen').style.display = 'flex';
+    }
+
+    function initLockScreen() {
+      if (!ENCRYPTED_BUNDLE) {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('app-shell').style.display = 'block';
+        renderAll();
+        return;
+      }
+
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('lock-screen').style.display = 'flex';
+      document.getElementById('lock-btn').addEventListener('click', lockApp);
+
+      if (ENCRYPTED_BUNDLE.numeric) {
+        document.getElementById('pin-keypad').style.display = 'grid';
+        document.getElementById('pin-text-form').style.display = 'none';
+        renderPinDots();
+        document.querySelectorAll('#pin-keypad .pin-key').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.digit !== undefined) handlePinDigit(btn.dataset.digit);
+            else if (btn.dataset.action) handlePinAction(btn.dataset.action);
+          });
+        });
+        window.addEventListener('keydown', (ev) => {
+          if (DATA) return;
+          if (ev.key >= '0' && ev.key <= '9') {
+            ev.preventDefault();
+            handlePinDigit(ev.key);
+          } else if (ev.key === 'Backspace') {
+            ev.preventDefault();
+            handlePinAction('back');
+          } else if (ev.key === 'Escape' || ev.key === 'Delete') {
+            ev.preventDefault();
+            handlePinAction('clear');
+          }
+        });
+      } else {
+        document.getElementById('pin-keypad').style.display = 'none';
+        document.getElementById('pin-dots').style.display = 'none';
+        const form = document.getElementById('pin-text-form');
+        form.style.display = 'flex';
+        document.querySelector('.lock-sub').textContent = 'Inserisci la password per accedere';
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const val = document.getElementById('pin-text-input').value;
+          submitPin(val);
+        });
+      }
+
+      if (!window.crypto || !window.crypto.subtle) {
+        setPinStatus('Apri questo file via HTTPS (o localhost) per abilitare lo sblocco.', 'error');
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (DATA) hiddenAt = Date.now();
+        } else if (DATA && hiddenAt && (Date.now() - hiddenAt >= AUTO_LOCK_MS)) {
+          lockApp();
+        } else {
+          hiddenAt = null;
+        }
+      });
+    }
+
+    function initPwa() {
+      const installBtns = [
+        document.getElementById('install-btn'),
+        document.getElementById('lock-install-btn'),
+      ].filter(Boolean);
+
+      const showInstall = (visible) => {
+        installBtns.forEach(b => { b.style.display = visible ? 'inline-flex' : 'none'; });
+      };
+
+      window.addEventListener('beforeinstallprompt', (ev) => {
+        ev.preventDefault();
+        deferredInstallPrompt = ev;
+        showInstall(true);
+      });
+
+      installBtns.forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (_) {}
+          deferredInstallPrompt = null;
+          showInstall(false);
+        });
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        showInstall(false);
+      });
+
+      if (
+        ENABLE_SW &&
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (DATA && typeof Chart === 'undefined') renderActiveCharts(); }, 150);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initPwa();
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.addEventListener('click', () => switchTab(b.dataset.tab));
+      });
+      initLockScreen();
+      window.addEventListener('load', () => { if (DATA) renderActiveCharts(); });
+    });
+  </script>
+</body>
+</html>
