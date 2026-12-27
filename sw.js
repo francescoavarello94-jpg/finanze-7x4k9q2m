@@ -1,5 +1,5 @@
-/* Service Worker Finanze Personali — cache 0e9a3bea16 */
-const CACHE_NAME = 'finanze-pwa-0e9a3bea16';
+/* Service Worker Finanze Personali — cache 5814c2b83f */
+const CACHE_NAME = 'finanze-pwa-5814c2b83f';
 const PRECACHE_URLS = [
   './',
   './index.html',
